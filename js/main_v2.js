@@ -103,7 +103,7 @@ function updateAuthButtons() {
     userMenu.className = 'dropdown';
     userMenu.innerHTML = `
       <a href="#" class="dropdown-toggle">
-        ${user.username} <span class="arrow">&#9660;</span>
+        ${esc(user.username)} <span class="arrow">&#9660;</span>
       </a>
       <ul class="dropdown-menu">
         ${hasRole(['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'KADERISASI_ADMIN']) ? 
@@ -309,7 +309,7 @@ async function loadDynamicPage() {
   try {
     const res = await window.api.getPageBySlug(slug);
     if (res.success && res.data) {
-      container.innerHTML = res.data.content;
+      container.innerHTML = sanitizeHTML(res.data.content);
     } else {
       container.innerHTML = '<div style="text-align: center; color: var(--gray);">Halaman belum memiliki konten.</div>';
     }
@@ -388,10 +388,10 @@ async function loadPrograms() {
         const card = document.createElement('div');
         card.className = 'feature-card';
         card.innerHTML = `
-          <img src="${program.image || '/images/placeholder-news.jpg'}" alt="${program.name || program.title}" class="feature-image">
+          <img src="${esc(program.image || '/images/placeholder-news.jpg')}" alt="${esc(program.name || program.title)}" class="feature-image">
           <div class="feature-content">
-            <h3>${program.name || program.title}</h3>
-            <p>${(program.description || '').substring(0, 120)}${(program.description || '').length > 120 ? '...' : ''}</p>
+            <h3>${esc(program.name || program.title)}</h3>
+            <p>${esc((program.description || '').substring(0, 120))}${esc((program.description || '').length > 120 ? '...' : '')}</p>
             <a href="program.html" class="btn btn-outline-primary">Detail Program</a>
           </div>
         `;
@@ -511,16 +511,16 @@ function createHorizontalNewsCard(news, index) {
   const formattedIndex = (index + 1).toString().padStart(2, '0');
   
   card.innerHTML = `
-    <div class="badge-number">${formattedIndex}</div>
-    <img src="${news.thumbnail || '/images/placeholder-news.jpg'}" alt="${news.title}">
+    <div class="badge-number">${esc(formattedIndex)}</div>
+    <img src="${esc(news.thumbnail || '/images/placeholder-news.jpg')}" alt="${esc(news.title)}">
     <div class="horizontal-news-content">
-      <span class="news-category" style="display:inline-block; margin-bottom:5px;">${news.category || 'Berita'}</span>
-      <h3>${news.title}</h3>
-      <p>${news.excerpt || ''}</p>
+      <span class="news-category" style="display:inline-block; margin-bottom:5px;">${esc(news.category || 'Berita')}</span>
+      <h3>${esc(news.title)}</h3>
+      <p>${esc(news.excerpt || '')}</p>
       <div class="news-meta" style="margin-top: 15px;">
         <span style="display:flex; align-items:center; gap:5px;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          ${formatDate(news.publishedAt)}
+          ${esc(formatDate(news.publishedAt))}
         </span>
       </div>
     </div>
@@ -536,12 +536,12 @@ function createSidebarNewsItem(news) {
   card.href = `berita-detail.html?id=${news.id || news._id}`;
   card.className = 'widget-news-item';
   card.innerHTML = `
-    <img src="${news.thumbnail || '/images/placeholder-news.jpg'}" alt="${news.title}">
+    <img src="${esc(news.thumbnail || '/images/placeholder-news.jpg')}" alt="${esc(news.title)}">
     <div style="flex-grow: 1;">
-      <h4>${news.title}</h4>
+      <h4>${esc(news.title)}</h4>
       <div class="date" style="display:flex; align-items:center; gap:5px; opacity:0.7;">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-        ${formatDate(news.publishedAt)}
+        ${esc(formatDate(news.publishedAt))}
       </div>
     </div>
   `;
@@ -555,15 +555,15 @@ function createNewsCard(news) {
   const card = document.createElement('div');
   card.className = 'news-card';
   card.innerHTML = `
-    <img src="${news.thumbnail || '/images/placeholder-news.jpg'}" alt="${news.title}">
+    <img src="${esc(news.thumbnail || '/images/placeholder-news.jpg')}" alt="${esc(news.title)}">
     <div class="news-card-content">
-      <span class="news-category">${news.category}</span>
-      <h3>${news.title}</h3>
+      <span class="news-category">${esc(news.category)}</span>
+      <h3>${esc(news.title)}</h3>
       <div class="news-meta">
-        <span>${formatDate(news.publishedAt)}</span>
-        <span>${news.views || 0} views</span>
+        <span>${esc(formatDate(news.publishedAt))}</span>
+        <span>${esc(news.views || 0)} views</span>
       </div>
-      <p class="news-excerpt">${news.excerpt}</p>
+      <p class="news-excerpt">${esc(news.excerpt)}</p>
     </div>
   `;
   
@@ -586,15 +586,15 @@ function createAgendaCard(event) {
   card.className = 'agenda-card';
   card.innerHTML = `
     <div class="agenda-date">
-      <div class="agenda-date-day">${day}</div>
-      <div class="agenda-date-month">${month}</div>
+      <div class="agenda-date-day">${esc(day)}</div>
+      <div class="agenda-date-month">${esc(month)}</div>
     </div>
     <div class="agenda-content">
-      <h3>${event.title}</h3>
+      <h3>${esc(event.title)}</h3>
       <div class="agenda-meta">
-        <span>ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${event.location}</span>
-        <span>ÃƒÂ¢Ã‚ÂÃ‚Â° ${event.startTime}</span>
-        <span class="agenda-status ${event.status.toLowerCase().replace(' ', '-')}">${event.status}</span>
+        <span>ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${esc(event.location)}</span>
+        <span>ÃƒÂ¢Ã‚ÂÃ‚Â° ${esc(event.startTime)}</span>
+        <span class="agenda-status ${esc(event.status.toLowerCase().replace(' ', '-'))}">${esc(event.status)}</span>
       </div>
     </div>
   `;
@@ -612,7 +612,7 @@ function createAgendaCard(event) {
 function showEmptyState(container, message) {
   container.innerHTML = `
     <div style="text-align: center; padding: 2rem; color: var(--gray);">
-      <p>${message}</p>
+      <p>${esc(message)}</p>
     </div>
   `;
 }
@@ -726,15 +726,15 @@ function createProgramCard(program) {
   const card = document.createElement('div');
   card.className = 'news-card'; // Using news-card style for consistency
   card.innerHTML = `
-    <img src="${program.image || '/images/placeholder-news.jpg'}" alt="${program.name}">
+    <img src="${esc(program.image || '/images/placeholder-news.jpg')}" alt="${esc(program.name)}">
     <div class="news-card-content">
-      <span class="news-category">${program.status}</span>
-      <h3>${program.name}</h3>
+      <span class="news-category">${esc(program.status)}</span>
+      <h3>${esc(program.name)}</h3>
       <div class="news-meta">
-        <span>PIC: ${program.pic || '-'}</span>
-        <span>${program.progress || 0}% Selesai</span>
+        <span>PIC: ${esc(program.pic || '-')}</span>
+        <span>${esc(program.progress || 0)}% Selesai</span>
       </div>
-      <p class="news-excerpt" style="margin-top: 10px;">${(program.description || 'Deskripsi program tidak tersedia.').substring(0, 100)}...</p>
+      <p class="news-excerpt" style="margin-top: 10px;">${esc((program.description || 'Deskripsi program tidak tersedia.').substring(0, 100))}...</p>
     </div>
   `;
   return card;
@@ -769,14 +769,14 @@ async function loadEventDetailPage() {
       if (imageEl) imageEl.src = event.image || '/images/placeholder-news.jpg';
       if (metaEl) {
         metaEl.innerHTML = `
-          <span>ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${event.location || '-'}</span> &bull; 
-          <span>ÃƒÂ¢Ã‚ÂÃ‚Â° ${event.startTime || '-'} - ${event.endTime || '-'}</span> &bull; 
-          <span>${event.status}</span>
+          <span>ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${esc(event.location || '-')}</span> &bull; 
+          <span>ÃƒÂ¢Ã‚ÂÃ‚Â° ${esc(event.startTime || '-')} - ${esc(event.endTime || '-')}</span> &bull; 
+          <span>${esc(event.status)}</span>
         `;
       }
       
       // Render HTML content safely
-      contentEl.innerHTML = (event.description || '').replace(/\n/g, '<br>');
+      contentEl.innerHTML = esc(event.description || '').replace(/\n/g, '<br>');
       document.title = `${event.title} - DPW IMABA Malang`;
     } else {
       contentEl.innerHTML = '<p>Agenda tidak ditemukan.</p>';
@@ -895,7 +895,7 @@ async function loadNewsDetailPage() {
       }
       
       // Render HTML content safely
-      contentEl.innerHTML = news.content.replace(/\n/g, '<br>');
+      contentEl.innerHTML = sanitizeHTML(news.content.replace(/\n/g, '<br>'));
       document.title = `${news.title} - DPW IMABA Malang`;
       
       // Load other news for sidebar
@@ -1067,12 +1067,12 @@ async function loadSearchPage() {
         card.style.textAlign = 'center';
         card.style.padding = '20px';
         card.innerHTML = `
-          <img src="${m.photo || '/images/placeholder-news.jpg'}" alt="${m.fullName}" style="width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 15px; object-fit: cover; display: block;">
-          <h3 style="margin-bottom: 5px;">${m.fullName}</h3>
-          <p style="color: var(--primary); font-weight: bold; margin-bottom: 15px;">${m.university || '-'}</p>
+          <img src="${esc(m.photo || '/images/placeholder-news.jpg')}" alt="${esc(m.fullName)}" style="width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 15px; object-fit: cover; display: block;">
+          <h3 style="margin-bottom: 5px;">${esc(m.fullName)}</h3>
+          <p style="color: var(--primary); font-weight: bold; margin-bottom: 15px;">${esc(m.university || '-')}</p>
           <div style="text-align: left; background: var(--off-white); padding: 12px; border-radius: 8px;">
-            <p style="margin-bottom: 5px; font-size: 0.9rem;"><strong style="color: var(--dark-gray);">Angkatan:</strong> ${m.batch || '-'}</p>
-            <p style="margin-bottom: 0; font-size: 0.9rem;"><strong style="color: var(--dark-gray);">Alamat:</strong> ${m.address || '-'}</p>
+            <p style="margin-bottom: 5px; font-size: 0.9rem;"><strong style="color: var(--dark-gray);">Angkatan:</strong> ${esc(m.batch || '-')}</p>
+            <p style="margin-bottom: 0; font-size: 0.9rem;"><strong style="color: var(--dark-gray);">Alamat:</strong> ${esc(m.address || '-')}</p>
           </div>
         `;
         gridAnggota.appendChild(card);
@@ -1090,13 +1090,13 @@ async function loadSearchPage() {
         const card = document.createElement('div');
         card.className = 'news-card fade-in';
         card.innerHTML = `
-          <img src="${n.image || 'https://images.unsplash.com/photo-1544928147-79a2dbc1f389?auto=format&fit=crop&w=600&q=80'}" alt="${n.title}" class="news-img" style="height: 200px; object-fit: cover;">
+          <img src="${esc(n.image || 'https://images.unsplash.com/photo-1544928147-79a2dbc1f389?auto=format&fit=crop&w=600&q=80')}" alt="${esc(n.title)}" class="news-img" style="height: 200px; object-fit: cover;">
           <div class="news-content">
-            <span class="news-category">${n.category || 'Berita'}</span>
-            <h3>${n.title}</h3>
-            <p>${(n.summary || n.content || '').substring(0, 100)}...</p>
+            <span class="news-category">${esc(n.category || 'Berita')}</span>
+            <h3>${esc(n.title)}</h3>
+            <p>${esc((n.summary || n.content || '').substring(0, 100))}...</p>
             <div class="news-meta">
-              <span class="news-date"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> ${dateStr}</span>
+              <span class="news-date"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> ${esc(dateStr)}</span>
             </div>
           </div>
         `;
@@ -1120,14 +1120,14 @@ async function loadSearchPage() {
         card.className = 'agenda-card fade-in';
         card.innerHTML = `
           <div class="agenda-date">
-              <span class="agenda-date-day">${dayStr}</span>
-              <span class="agenda-date-month">${monthStr}</span>
+              <span class="agenda-date-day">${esc(dayStr)}</span>
+              <span class="agenda-date-month">${esc(monthStr)}</span>
           </div>
           <div class="agenda-content">
-              <h3>${e.title}</h3>
+              <h3>${esc(e.title)}</h3>
               <div class="agenda-meta">
-                  <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${e.time || '-'}</span>
-                  <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> ${e.location || '-'}</span>
+                  <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${esc(e.time || '-')}</span>
+                  <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> ${esc(e.location || '-')}</span>
               </div>
           </div>
         `;
@@ -1148,10 +1148,10 @@ async function loadSearchPage() {
         card.className = 'program-card fade-in';
         card.innerHTML = `
           <div class="program-icon">
-              <img src="${p.icon || '/images/placeholder-news.jpg'}" alt="Program Icon" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+              <img src="${esc(p.icon || '/images/placeholder-news.jpg')}" alt="Program Icon" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
           </div>
-          <h3 class="program-title">${p.title}</h3>
-          <p class="program-desc">${p.description}</p>
+          <h3 class="program-title">${esc(p.title)}</h3>
+          <p class="program-desc">${esc(p.description)}</p>
         `;
         gridProgram.appendChild(card);
       });

@@ -112,19 +112,6 @@ function showAdminToast(message, type = 'success') {
   setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3500);
 }
 
-// Generic API calls that include auth token
-async function adminFetch(url, options = {}) {
-  if (url.startsWith('/api/')) {
-    url = url;
-  }
-  const token = localStorage.getItem('token');
-  const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
-  const res = await fetch(url, { ...options, headers: { ...headers, ...options.headers } });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || 'Terjadi kesalahan');
-  return data;
-}
-
 // Format date
 function formatDate(dateStr) {
   if (!dateStr) return '-';

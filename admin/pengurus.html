@@ -6,6 +6,8 @@
   <title>Kelola Kepengurusan - Admin IMABA</title>
   <link rel="stylesheet" href="../css/admin-common.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="../js/sanitize.js?v=1"></script>
 </head>
 <body>
 
@@ -138,7 +140,7 @@
   </div>
 </div>
 
-<script type="module" src="../js/api.js?v=1788796436"></script>
+<script type="module" src="../js/api.js?v=1788900000"></script>
 <script src="../js/admin-shared.js?v=1788715255"></script>
 <script>
 (function checkAuth() {
@@ -173,13 +175,13 @@ function renderTable(data) {
     const avatar = d.photo_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(d.name || 'User') + '&background=random');
     return `<tr>
       <td>${i + 1}</td>
-      <td><img src="${avatar}" onerror="this.src='https://ui-avatars.com/api/?name=User&background=random'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"></td>
-      <td><strong>${d.name || '-'}</strong></td>
-      <td>${d.position || '-'}</td>
-      <td>${d.department || '-'}</td>
+      <td><img src="${esc(safeUrl(avatar))}" onerror="this.src='https://ui-avatars.com/api/?name=User&background=random'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"></td>
+      <td><strong>${esc(d.name || '-')}</strong></td>
+      <td>${esc(d.position || '-')}</td>
+      <td>${esc(d.department || '-')}</td>
       <td>
-        <button class="btn btn-warning btn-sm" onclick="openEditModal('${d.id}')">Edit</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteData('${d.id}', '${(d.name||'').replace(/'/g,"\\'")}')">Hapus</button>
+        <button class="btn btn-warning btn-sm" onclick="openEditModal(${esc(JSON.stringify(d.id))})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteData(${esc(JSON.stringify(d.id))}, ${esc(JSON.stringify(d.name || ''))})">Hapus</button>
       </td>
     </tr>`;
   }).join('');

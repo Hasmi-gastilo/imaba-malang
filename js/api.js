@@ -36,17 +36,13 @@ class API {
         .eq('id', user.id)
         .single();
         
+      // Role HANYA berasal dari tabel `users`. Tanpa profil => MEMBER (tanpa hak admin).
       let role = 'MEMBER';
       let username = user.email;
       
       if (profileData) {
         role = profileData.role || 'MEMBER';
         username = profileData.username || profileData.email || 'Admin';
-      } else {
-        if (email.includes('admin') || email.includes('imaba')) {
-          role = 'SUPER_ADMIN';
-          username = 'Super Admin';
-        }
       }
       
       const userObj = {
@@ -728,6 +724,28 @@ window.requireAdmin = function() {
     window.location.href = 'index.html';
     return false;
   }
+
+  // localStorage bisa diubah lewat DevTools, jadi verifikasi ulang ke server:
+  // sesi Supabase harus valid dan role di tabel `users` harus admin.
+  // (Keamanan data sebenarnya tetap ditegakkan oleh RLS di Supabase.)
+  (async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      let ok = false;
+      if (session) {
+        const { data: profile } = await supabase
+          .from('users').select('role').eq('id', session.user.id).single();
+        ok = !!profile && ['SUPER_ADMIN', 'ADMIN'].includes(profile.role);
+      }
+      if (!ok) {
+        localStorage.removeItem('user');
+        window.location.href = '../login.html';
+      }
+    } catch (e) {
+      localStorage.removeItem('user');
+      window.location.href = '../login.html';
+    }
+  })();
   return true;
 }
 
