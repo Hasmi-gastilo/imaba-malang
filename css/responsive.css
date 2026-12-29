@@ -733,3 +733,11 @@
   .feature-content h3,
   .news-card h3 { font-size: 1.05rem; }
 }
+
+/* Hero memenuhi satu layar HP, jadi bagian berikutnya baru muncul saat di-scroll */
+@media (max-width: 768px) {
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+}
