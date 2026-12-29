@@ -741,3 +741,26 @@
     min-height: 100svh;
   }
 }
+
+/* Bottom nav HP: dibuat lebih ringkas */
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    bottom: 10px;
+    left: 20px;
+    right: 20px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+  }
+  .bottom-nav-item { font-size: 0.62rem; }
+  .bottom-nav-item svg { width: 19px; height: 19px; margin-bottom: 2px; }
+  .bottom-nav-center {
+    top: -16px;
+    width: 46px;
+    height: 46px;
+    border-width: 3px;
+  }
+  .bottom-nav-center svg { width: 18px; height: 18px; margin-bottom: 0; }
+  .bottom-nav-center span { font-size: 0.55rem; }
+  body { padding-bottom: 80px; }
+}
