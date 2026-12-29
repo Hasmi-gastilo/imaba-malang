@@ -109,7 +109,7 @@ class API {
       return { success: true, data: data || {} };
     } catch (error) {
       console.error("Error fetching homepage data:", error);
-      return { success: true, data: {} };
+      return { success: false, data: {}, message: error.message };
     }
   }
 
@@ -618,6 +618,7 @@ class API {
   async getAllMembers(params = {}) {
     try {
       let query;
+      const search = (params.search || '').trim().toLowerCase();
       if (params.status) {
         query = supabase.from('applications').select('*').eq('status', params.status).order('created_at', { ascending: false });
       } else {
@@ -625,9 +626,16 @@ class API {
       }
       const { data, error } = await query;
       if (error) throw error;
-      return { success: true, data: { members: data.map(d => ({ _id: d.id, id: d.id, ...d })) } };
+      let members = data.map(d => ({ _id: d.id, id: d.id, ...d }));
+      if (search) {
+        members = members.filter(m =>
+          [m.fullName, m.email, m.nim, m.university, m.studyProgram]
+            .some(v => String(v || '').toLowerCase().includes(search)));
+      }
+      return { success: true, data: { members } };
     } catch (error) {
-      return { success: true, data: { members: [] } };
+      console.error("Get members error:", error);
+      return { success: false, message: error.message, data: { members: [] } };
     }
   }
 
@@ -643,12 +651,66 @@ class API {
 
   async getMemberStats() {
     try {
-      const { count, error } = await supabase.from('applications').select('*', { count: 'exact', head: true }).in('status', ['ACTIVE', 'ALUMNI']);
-      if (error) throw error;
-      return { success: true, data: { totalMembers: count || 0 } };
+      const countBy = async (statuses) => {
+        const { count, error } = await supabase
+          .from('applications')
+          .select('*', { count: 'exact', head: true })
+          .in('status', statuses);
+        if (error) throw error;
+        return count || 0;
+      };
+      const [activeMembers, alumniMembers, pendingApplications] = await Promise.all([
+        countBy(['ACTIVE']), countBy(['ALUMNI']), countBy(['PENDING'])
+      ]);
+      return { success: true, data: {
+        totalMembers: activeMembers + alumniMembers,
+        activeMembers, alumniMembers, pendingApplications
+      } };
     } catch (error) {
-      return { success: true, data: { totalMembers: 0 } };
+      console.error("Get member stats error:", error);
+      return { success: false, message: error.message, data: {} };
     }
+  }
+
+  // Verifikasi keanggotaan (halaman verifikasi.html, dibuka lewat QR/tautan KTA)
+  async verifyMember(id) {
+    try {
+      const { data, error } = await supabase
+        .from('applications')
+        .select('id, fullName, university, batch, status, created_at, photoUrl')
+        .eq('id', id)
+        .in('status', ['ACTIVE', 'ALUMNI'])
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return { success: false, message: 'Anggota tidak ditemukan atau belum disetujui' };
+      return { success: true, data: {
+        fullName: data.fullName,
+        memberId: data.id,
+        university: data.university,
+        batch: data.batch,
+        joinDate: data.created_at,
+        status: data.status,
+        photo: data.photoUrl
+      } };
+    } catch (error) {
+      console.error("Verify member error:", error);
+      return { success: false, message: error.message };
+    }
+  }
+
+  async changePassword(currentPassword, newPassword) {
+    if (!newPassword || newPassword.length < 8) {
+      throw new Error('Password baru minimal 8 karakter');
+    }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('Sesi berakhir, silakan login ulang');
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: user.email, password: currentPassword
+    });
+    if (verifyError) throw new Error('Password saat ini salah');
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw new Error(error.message);
+    return { success: true };
   }
 
   // ===================================
@@ -716,12 +778,15 @@ window.requireAuth = function() {
   return true;
 }
 
+// Role yang boleh masuk panel admin (sama dengan yang diarahkan oleh login.html)
+const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'KADERISASI_ADMIN'];
+
 window.requireAdmin = function() {
   if (!window.requireAuth()) return false;
   
-  if (!window.hasRole(['SUPER_ADMIN', 'ADMIN'])) {
+  if (!window.hasRole(ADMIN_ROLES)) {
     alert('Anda tidak memiliki akses ke halaman ini.');
-    window.location.href = 'index.html';
+    window.location.href = window.location.pathname.includes('/admin/') ? '../index.html' : 'index.html';
     return false;
   }
 
@@ -735,7 +800,7 @@ window.requireAdmin = function() {
       if (session) {
         const { data: profile } = await supabase
           .from('users').select('role').eq('id', session.user.id).single();
-        ok = !!profile && ['SUPER_ADMIN', 'ADMIN'].includes(profile.role);
+        ok = !!profile && ADMIN_ROLES.includes(profile.role);
       }
       if (!ok) {
         localStorage.removeItem('user');
