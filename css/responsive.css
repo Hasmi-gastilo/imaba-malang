@@ -654,3 +654,82 @@
     margin-left: -5px;
   }
 }
+
+/* ==========================================================================
+   MOBILE POLISH — kartu, hero, dan jarak (HP)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Konten tidak tertutup bottom nav */
+  body { padding-bottom: 110px; }
+
+  .section { padding: 2rem 0; }
+  .container { padding-left: 1rem; padding-right: 1rem; }
+
+  /* Hero */
+  .hero-badge { font-size: 0.75rem; padding: 0.3rem 0.8rem; }
+  .hero-buttons .btn {
+    padding: 0.7rem 1.4rem;
+    font-size: 0.9rem;
+  }
+
+  /* Welcome / profil singkat */
+  .welcome-container { gap: 1.25rem; }
+  .welcome-image-wrapper { padding: 0 0 14px; }
+  .welcome-image {
+    border-radius: var(--radius-md);
+    max-height: 230px;
+    object-fit: cover;
+    display: block;
+  }
+  .badge-top {
+    top: 10px;
+    left: 10px;
+    width: 62px;
+    height: 62px;
+    gap: 2px;
+    border-width: 3px;
+  }
+  .badge-top svg { width: 18px; height: 18px; }
+  .badge-top span { font-size: 0.55rem; }
+  .badge-bottom {
+    bottom: 0;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    border-width: 3px;
+  }
+  .badge-bottom svg { width: 18px; height: 18px; }
+
+  .welcome-text-wrapper h2 { font-size: 1.4rem; margin-bottom: 0.75rem; }
+  .welcome-text-wrapper p {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+  .welcome-action { flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+  .welcome-action .btn { padding: 0.65rem 1.3rem; font-size: 0.9rem; }
+
+  /* Judul section (ada yang memakai inline style besar) */
+  .section-features .section-header h2 {
+    font-size: 1.5rem !important;
+    margin-bottom: 1rem !important;
+  }
+  .section-header h2 { font-size: 1.4rem; }
+
+  /* Kartu: sudut lebih kecil dan rapat */
+  .feature-card,
+  .news-card,
+  .agenda-card,
+  .program-card,
+  .horizontal-news-card,
+  .stat-card {
+    border-radius: var(--radius-md);
+  }
+  .feature-image { height: 160px; width: 100%; object-fit: cover; }
+  .features-grid,
+  .news-grid { gap: 1rem; }
+  .feature-content,
+  .news-card-content { padding: 1rem; }
+  .feature-content h3,
+  .news-card h3 { font-size: 1.05rem; }
+}
