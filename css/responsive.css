@@ -13,11 +13,11 @@
   }
 
   .hero-title {
-    font-size: 2.5rem;
+    font-size: 2rem;
   }
 
   .hero-subtitle {
-    font-size: 1.1rem;
+    font-size: 1rem;
   }
 
   .section-header h2 {
@@ -177,8 +177,8 @@
   }
 
   .hero {
-    min-height: 90vh;
-    padding: 120px 0 var(--spacing-xl);
+    min-height: 70vh;
+    padding: 100px 0 var(--spacing-xl);
   }
 
   .hero-overlay {
@@ -190,12 +190,12 @@
   }
 
   .hero-title {
-    font-size: 1.75rem;
+    font-size: 1.45rem;
     text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
   }
 
   .hero-subtitle {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
   }
 
@@ -334,11 +334,11 @@
   }
 
   .hero-title {
-    font-size: 1.75rem;
+    font-size: 1.45rem;
   }
 
   .hero-subtitle {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
   }
 
   .section-header h2 {

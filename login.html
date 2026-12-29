@@ -4,34 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - DPW IMABA MALANG</title>
-    <link rel="stylesheet" href="css/style.css?v=1788798590">
-    <link rel="stylesheet" href="css/responsive.css?v=1788631228">
+    <link rel="stylesheet" href="css/style.css?v=1788960000">
+    <link rel="stylesheet" href="css/responsive.css?v=1788960000">
     <style>
         .login-container {
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: var(--spacing-sm);
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, var(--secondary) 100%);
-            padding: var(--spacing-lg);
+            padding: var(--spacing-md);
         }
 
         .login-card {
             background: var(--bg-card);
-            border-radius: var(--radius-xl);
+            border-radius: var(--radius-lg);
             box-shadow: var(--shadow-xl);
-            padding: var(--spacing-xxl);
+            padding: 1.75rem 1.5rem;
             width: 100%;
-            max-width: 380px;
+            max-width: 340px;
         }
 
         .login-header {
             text-align: center;
-            margin-bottom: var(--spacing-xl);
+            margin-bottom: var(--spacing-md);
         }
 
         .login-logo {
-            width: 100px; height: auto;
+            width: 60px; height: auto;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -48,18 +50,18 @@
 
         .login-header h1 {
             color: var(--dark-gray);
-            font-size: 1.8rem;
-            margin-bottom: var(--spacing-xs);
+            font-size: 1.3rem;
+            margin-bottom: 0.25rem;
             font-weight: 700;
         }
 
         .login-header p {
             color: var(--gray);
-            font-size: 0.95rem;
+            font-size: 0.85rem;
         }
 
         .form-group {
-            margin-bottom: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
         }
 
         .form-group label {
@@ -67,15 +69,15 @@
             margin-bottom: var(--spacing-xs);
             color: var(--dark-gray);
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
         }
 
         .form-group input {
             width: 100%;
-            padding: var(--spacing-sm) var(--spacing-md);
-            border: 2px solid var(--light-gray);
-            border-radius: var(--radius-md);
-            font-size: 1rem;
+            padding: 0.65rem 0.85rem;
+            border: 1.5px solid var(--light-gray);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
             transition: var(--transition);
         }
 
@@ -101,17 +103,17 @@
         }
 
         .form-actions {
-            margin-top: var(--spacing-xl);
+            margin-top: var(--spacing-md);
         }
 
         .btn-login-submit {
             width: 100%;
             background: var(--primary);
             color: var(--white);
-            padding: var(--spacing-md);
+            padding: 0.7rem;
             border: none;
-            border-radius: var(--radius-md);
-            font-size: 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
@@ -130,8 +132,9 @@
 
         .login-footer {
             text-align: center;
-            margin-top: var(--spacing-lg);
-            padding-top: var(--spacing-lg);
+            margin-top: var(--spacing-md);
+            padding-top: var(--spacing-md);
+            font-size: 0.85rem;
             border-top: 1px solid var(--light-gray);
         }
 
@@ -151,9 +154,8 @@
         }
 
         .back-home {
-            position: absolute;
-            top: var(--spacing-lg);
-            left: var(--spacing-lg);
+            width: 100%;
+            max-width: 340px;
         }
 
         .back-home a {
@@ -162,10 +164,11 @@
             gap: var(--spacing-xs);
             color: var(--white);
             font-weight: 600;
-            padding: var(--spacing-sm) var(--spacing-md);
-            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 0.9rem;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.3);
             backdrop-filter: blur(10px);
-            border-radius: var(--radius-md);
+            border-radius: var(--radius-sm);
             transition: var(--transition);
         }
 
