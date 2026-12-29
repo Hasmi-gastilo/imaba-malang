@@ -39,6 +39,11 @@ class API {
       // Role HANYA berasal dari tabel `users`. Tanpa profil => MEMBER (tanpa hak admin).
       let role = 'MEMBER';
       let username = user.email;
+      let profileNote = '';
+      if (profileError) {
+        console.warn('Gagal membaca profil di tabel users:', profileError);
+        profileNote = profileError.code === 'PGRST116' ? 'baris profil tidak ditemukan di tabel users' : profileError.message;
+      }
       
       if (profileData) {
         role = profileData.role || 'MEMBER';
@@ -53,7 +58,7 @@ class API {
       };
       
       localStorage.setItem('user', JSON.stringify(userObj));
-      return { success: true, user: userObj };
+      return { success: true, user: userObj, profileNote };
     } catch (error) {
       console.error("Login error:", error);
       throw new Error(error.message);
