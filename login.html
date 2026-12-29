@@ -303,7 +303,12 @@
                 
                 if (response.success) {
                     // Show success message
-                    showToast('Login berhasil! Mengalihkan...', 'success');
+                    const isAdminRole = window.hasRole(['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'KADERISASI_ADMIN']);
+                    console.log('Login role:', response.user.role);
+                    showToast(isAdminRole
+                        ? 'Login berhasil! Mengalihkan...'
+                        : 'Login berhasil, tetapi role akun ini "' + response.user.role + '" (bukan admin). Cek tabel users di Supabase.',
+                        isAdminRole ? 'success' : 'error');
 
                     // Redirect based on role
                     setTimeout(() => {
@@ -312,7 +317,7 @@
                         } else {
                             window.location.href = 'index.html';
                         }
-                    }, 1500);
+                    }, isAdminRole ? 1500 : 5000);
                 } else {
                     showToast(response.message || 'Login gagal', 'error');
                     submitBtn.disabled = false;
