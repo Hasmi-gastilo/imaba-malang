@@ -592,8 +592,8 @@ function createAgendaCard(event) {
     <div class="agenda-content">
       <h3>${esc(event.title)}</h3>
       <div class="agenda-meta">
-        <span>ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${esc(event.location)}</span>
-        <span>ÃƒÂ¢Ã‚ÂÃ‚Â° ${esc(event.startTime)}</span>
+        <span>${ICONS.pin}${esc(event.location)}</span>
+        <span>${ICONS.clock}${esc(event.startTime)}</span>
         <span class="agenda-status ${esc(event.status.toLowerCase().replace(' ', '-'))}">${esc(event.status)}</span>
       </div>
     </div>
@@ -769,8 +769,8 @@ async function loadEventDetailPage() {
       if (imageEl) imageEl.src = event.image || '/images/placeholder-news.jpg';
       if (metaEl) {
         metaEl.innerHTML = `
-          <span>ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â ${esc(event.location || '-')}</span> &bull; 
-          <span>ÃƒÂ¢Ã‚ÂÃ‚Â° ${esc(event.startTime || '-')} - ${esc(event.endTime || '-')}</span> &bull; 
+          <span>${ICONS.pin}${esc(event.location || '-')}</span> &bull; 
+          <span>${ICONS.clock}${esc(event.startTime || '-')} - ${esc(event.endTime || '-')}</span> &bull; 
           <span>${esc(event.status)}</span>
         `;
       }
