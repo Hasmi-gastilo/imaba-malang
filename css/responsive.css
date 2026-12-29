@@ -674,31 +674,14 @@
 
   /* Welcome / profil singkat */
   .welcome-container { gap: 1.25rem; }
-  .welcome-image-wrapper { padding: 0 0 14px; }
+  .welcome-image-wrapper { padding: 0; }
   .welcome-image {
     border-radius: var(--radius-md);
     max-height: 230px;
     object-fit: cover;
-    display: block;
   }
-  .badge-top {
-    top: 10px;
-    left: 10px;
-    width: 62px;
-    height: 62px;
-    gap: 2px;
-    border-width: 3px;
-  }
-  .badge-top svg { width: 18px; height: 18px; }
-  .badge-top span { font-size: 0.55rem; }
-  .badge-bottom {
-    bottom: 0;
-    right: 14px;
-    width: 44px;
-    height: 44px;
-    border-width: 3px;
-  }
-  .badge-bottom svg { width: 18px; height: 18px; }
+  .badge-top { left: 10px; bottom: 10px; padding: 0.3rem 0.7rem; }
+  .badge-top span { font-size: 0.72rem; }
 
   .welcome-text-wrapper h2 { font-size: 1.4rem; margin-bottom: 0.75rem; }
   .welcome-text-wrapper p {

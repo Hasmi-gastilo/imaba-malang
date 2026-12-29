@@ -679,51 +679,53 @@ ul {
 
 .welcome-image-wrapper {
   position: relative;
-  border-radius: var(--radius-xl);
-  padding: 20px;
+  padding: 0;
 }
 
 .welcome-image {
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
   width: 100%;
   height: auto;
   object-fit: cover;
+  display: block;
 }
 
+/* Label kecil dan bersih di atas foto (menggantikan lingkaran besar) */
 .welcome-badge {
   position: absolute;
-  background: var(--primary);
-  color: var(--white);
-  border-radius: 50%;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-md);
-  border: 4px solid var(--white);
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--primary-dark);
+  backdrop-filter: blur(6px);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   z-index: 2;
 }
 
 .badge-top {
-  top: 0;
-  left: 0;
-  width: 100px;
-  height: 100px;
-  flex-direction: column;
-  gap: 5px;
+  left: 14px;
+  bottom: 14px;
+  padding: 0.4rem 0.85rem;
+}
+
+.badge-top svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
 }
 
 .badge-top span {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
+/* Ikon dokumen oranye dihilangkan agar tampilan lebih simpel */
 .badge-bottom {
-  bottom: -20px;
-  right: 20px;
-  width: 70px;
-  height: 70px;
-  background: #e27d60; /* A contrasting earthy orange like in mockup */
+  display: none;
 }
 
 .welcome-text-wrapper h2 {
