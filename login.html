@@ -249,11 +249,12 @@
                 return;
             }
             if (window.isAuthenticated()) {
-                const user = window.getCurrentUser();
                 if (window.hasRole(['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'KADERISASI_ADMIN'])) {
                     window.location.href = './admin/index.html';
                 } else {
-                    window.location.href = 'index.html';
+                    // Sesi lama tanpa hak admin (mis. role MEMBER): hapus agar bisa login ulang
+                    // dan tidak terus-menerus dilempar ke beranda.
+                    window.api.logout();
                 }
             }
         }
