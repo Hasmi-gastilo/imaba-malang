@@ -1,0 +1,52 @@
+# Deploy otomatis ke cPanel lewat FTPS setiap push ke branch main.
+# Butuh 3 secret di GitHub (Settings > Secrets and variables > Actions):
+#   FTP_SERVER   = host FTP (mis. ftp.namadomain.com atau IP server)
+#   FTP_USERNAME = akun FTP khusus (bukan login cPanel utama)
+#   FTP_PASSWORD = password akun FTP itu
+#   FTP_DIR      = (opsional) folder tujuan, default /public_html/
+# Selama secret belum diisi, deploy dilewati (tidak error).
+name: Deploy ke cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cpanel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cek secret
+        id: chk
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -z "$S" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Secret FTP_SERVER belum diisi - deploy dilewati."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Siapkan file situs saja
+        if: steps.chk.outputs.ready == 'true'
+        run: |
+          mkdir dist
+          cp -R *.html admin css js img .htaccess dist/
+
+      - name: Upload ke cPanel
+        if: steps.chk.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_DIR || '/public_html/' }}
