@@ -1,0 +1,9 @@
+---
+# Deploy otomatis cPanel (Git Version Control -> "Deploy HEAD Commit").
+# Hanya file situs yang disalin ke public_html; .git, supabase/, README, dll TIDAK ikut.
+# Kalau situs ada di subfolder, ganti jadi: $HOME/public_html/nama-folder/
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -R *.html admin css js img .htaccess $DEPLOYPATH

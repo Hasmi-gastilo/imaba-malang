@@ -1,0 +1,49 @@
+# ============================================================
+# DPW IMABA Malang - konfigurasi Apache (cPanel)
+# ============================================================
+
+# Jangan tampilkan daftar isi folder
+Options -Indexes
+
+# --- Blokir file/folder yang tidak boleh diakses publik ---
+RedirectMatch 404 /\.git
+<FilesMatch "(^\.|\.(sql|md|yml|yaml|env|json|lock|log|bak)$)">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/supabase(/|$)
+
+# --- Header keamanan dasar ---
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# --- Kompresi ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/json
+</IfModule>
+
+# --- Cache ---
+# CSS/JS memakai ?v=... jadi aman di-cache lama. HTML selalu dicek ulang agar update langsung terlihat.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
+
+# --- Paksa HTTPS ---
+# Aktifkan (hapus tanda #) HANYA setelah SSL/AutoSSL aktif di cPanel.
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} !=on
+#   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+# </IfModule>

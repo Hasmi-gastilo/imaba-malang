@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Tanpa gambar">
+  <rect width="640" height="400" fill="#e8f0ea"/>
+  <g fill="none" stroke="#8aa593" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(240 120)">
+    <rect x="0" y="0" width="160" height="120" rx="14"/>
+    <circle cx="48" cy="40" r="12"/>
+    <path d="M0 100 L52 58 L90 88 L116 66 L160 104"/>
+  </g>
+  <text x="320" y="300" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#8aa593">DPW IMABA Malang</text>
+</svg>

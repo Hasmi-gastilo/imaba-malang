@@ -390,7 +390,7 @@ async function loadPrograms() {
         const card = document.createElement('div');
         card.className = 'feature-card';
         card.innerHTML = `
-          <img src="${esc(program.image || '/images/placeholder-news.jpg')}" alt="${esc(program.name || program.title)}" class="feature-image">
+          <img src="${esc(program.image || 'img/placeholder-news.svg')}" alt="${esc(program.name || program.title)}" class="feature-image">
           <div class="feature-content">
             <h3>${esc(program.name || program.title)}</h3>
             <p>${esc((program.description || '').substring(0, 120))}${esc((program.description || '').length > 120 ? '...' : '')}</p>
@@ -558,7 +558,7 @@ function createHorizontalNewsCard(news, index) {
   
   card.innerHTML = `
     <div class="badge-number">${esc(formattedIndex)}</div>
-    <img src="${esc(news.thumbnail || '/images/placeholder-news.jpg')}" alt="${esc(news.title)}">
+    <img src="${esc(news.thumbnail || 'img/placeholder-news.svg')}" alt="${esc(news.title)}">
     <div class="horizontal-news-content">
       <span class="news-category" style="display:inline-block; margin-bottom:5px;">${esc(news.category || 'Berita')}</span>
       <h3>${esc(news.title)}</h3>
@@ -583,7 +583,7 @@ function createSidebarNewsItem(news) {
   card.href = `berita-detail.html?id=${news.id || news._id}`;
   card.className = 'widget-news-item';
   card.innerHTML = `
-    <img src="${esc(news.thumbnail || '/images/placeholder-news.jpg')}" alt="${esc(news.title)}">
+    <img src="${esc(news.thumbnail || 'img/placeholder-news.svg')}" alt="${esc(news.title)}">
     <div style="flex-grow: 1;">
       <h4>${esc(news.title)}</h4>
       <div class="date" style="display:flex; align-items:center; gap:5px; opacity:0.7;">
@@ -602,7 +602,7 @@ function createNewsCard(news) {
   const card = document.createElement('div');
   card.className = 'news-card';
   card.innerHTML = `
-    <img src="${esc(news.thumbnail || '/images/placeholder-news.jpg')}" alt="${esc(news.title)}">
+    <img src="${esc(news.thumbnail || 'img/placeholder-news.svg')}" alt="${esc(news.title)}">
     <div class="news-card-content">
       <span class="news-category">${esc(news.category)}</span>
       <h3>${esc(news.title)}</h3>
@@ -774,7 +774,7 @@ function createProgramCard(program) {
   const card = document.createElement('div');
   card.className = 'news-card'; // Using news-card style for consistency
   card.innerHTML = `
-    <img src="${esc(program.image || '/images/placeholder-news.jpg')}" alt="${esc(program.name)}">
+    <img src="${esc(program.image || 'img/placeholder-news.svg')}" alt="${esc(program.name)}">
     <div class="news-card-content">
       <span class="news-category">${esc(program.status)}</span>
       <h3>${esc(program.name)}</h3>
@@ -814,7 +814,7 @@ async function loadEventDetailPage() {
       const event = response.data;
       
       if (titleEl) titleEl.textContent = event.title;
-      if (imageEl) imageEl.src = event.image || '/images/placeholder-news.jpg';
+      if (imageEl) imageEl.src = event.image || 'img/placeholder-news.svg';
       if (metaEl) {
         metaEl.innerHTML = `
           <span>${ICONS.pin}${esc(event.location || '-')}</span> &bull; 
@@ -903,7 +903,7 @@ async function loadNewsDetailPage() {
       const news = response.data;
       
       if (titleEl) titleEl.textContent = news.title;
-      if (imageEl) imageEl.src = news.thumbnail || news.image || '/images/placeholder-news.jpg';
+      if (imageEl) imageEl.src = news.thumbnail || news.image || 'img/placeholder-news.svg';
       if (metaDateEl) metaDateEl.textContent = formatDate(news.publishedAt || news.createdAt);
       const metaAuthorEl = document.getElementById('metaAuthor');
       if (metaAuthorEl) metaAuthorEl.textContent = news.author || 'Admin IMABA';
@@ -1124,7 +1124,7 @@ async function loadSearchPage() {
         card.style.textAlign = 'center';
         card.style.padding = '20px';
         card.innerHTML = `
-          <img src="${esc(m.photo || '/images/placeholder-news.jpg')}" alt="${esc(m.fullName)}" style="width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 15px; object-fit: cover; display: block;">
+          <img src="${esc(m.photo || 'img/placeholder-news.svg')}" alt="${esc(m.fullName)}" style="width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 15px; object-fit: cover; display: block;">
           <h3 style="margin-bottom: 5px;">${esc(m.fullName)}</h3>
           <p style="color: var(--primary); font-weight: bold; margin-bottom: 15px;">${esc(m.university || '-')}</p>
           <div style="text-align: left; background: var(--off-white); padding: 12px; border-radius: 8px;">
@@ -1205,7 +1205,7 @@ async function loadSearchPage() {
         card.className = 'program-card fade-in';
         card.innerHTML = `
           <div class="program-icon">
-              <img src="${esc(p.icon || '/images/placeholder-news.jpg')}" alt="Program Icon" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+              <img src="${esc(p.icon || 'img/placeholder-news.svg')}" alt="Program Icon" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
           </div>
           <h3 class="program-title">${esc(p.title)}</h3>
           <p class="program-desc">${esc(p.description)}</p>
