@@ -52,7 +52,7 @@
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">Manajemen Anggota IMABA</h2>
-        <button type="button" class="btn btn-primary btn-sm" onclick="chooseDownloadAll()">
+        <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:6px" onclick="downloadAllPDF()">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Unduh Semua
         </button>
@@ -310,64 +310,34 @@ checkAuth();
   }
 
   // ---------- Unduh semua anggota ----------
-  async function downloadAllPDF(mode) {
+  async function downloadAllPDF() {
     const list = allMembers.slice();
     if (!list.length) { Swal.fire('Kosong', 'Tidak ada data anggota untuk diunduh.', 'info'); return; }
     if (!pdfReady()) return;
     const { jsPDF } = window.jspdf;
     const label = document.getElementById('filterStatus').selectedOptions[0].textContent;
-
-    Swal.fire({ title: 'Menyiapkan PDF…', html: `<span id="pdfProg">0 / ${list.length}</span>`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     try {
-      let doc;
-      if (mode === 'ringkas') {
-        if (!doc?.autoTable && !(new jsPDF().autoTable)) throw new Error('Pustaka tabel PDF belum termuat');
-        doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
-        pdfHeader(doc, `Daftar Anggota (${label}) - ${list.length} orang`);
-        doc.autoTable({
-          startY: 34,
-          head: [['No', 'Nama', 'NIM', 'Universitas', 'Program Studi', 'Angkatan', 'WhatsApp', 'Email', 'Status']],
-          body: list.map((m, i) => [i + 1, m.fullName || '-', m.nim || '-', m.university || '-', m.studyProgram || '-', m.batch || '-', m.whatsapp || '-', m.email || '-', STATUS_LABEL[m.status] || m.status || '-']),
-          styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak' },
-          headStyles: { fillColor: PDF_GREEN, textColor: 255 },
-          alternateRowStyles: { fillColor: [245, 250, 246] },
-          margin: { left: 15, right: 15, bottom: 14 },
-          didDrawPage: (d) => { if (d.pageNumber > 1) pdfHeader(doc, `Daftar Anggota (${label})`); }
-        });
-      } else {
-        doc = new jsPDF({ unit: 'mm', format: 'a4' });
-        for (let i = 0; i < list.length; i++) {
-          if (i > 0) doc.addPage();
-          const el = document.getElementById('pdfProg'); if (el) el.textContent = `${i + 1} / ${list.length}`;
-          await renderMemberPage(doc, list[i]);
-        }
-      }
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      if (!doc.autoTable) throw new Error('Pustaka tabel PDF belum termuat');
+      pdfHeader(doc, `Daftar Anggota (${label}) - ${list.length} orang`);
+      const v = (x) => (x === undefined || x === null || String(x).trim() === '') ? '-' : String(x);
+      doc.autoTable({
+        startY: 34,
+        head: [['No', 'Nama', 'NIM', 'Universitas', 'Fakultas', 'Program Studi', 'Angkatan', 'Asal Daerah', 'Alamat di Malang', 'WhatsApp', 'Email', 'Status']],
+        body: list.map((m, i) => [i + 1, v(m.fullName), v(m.nim), v(m.university), v(m.faculty), v(m.studyProgram), v(m.batch), v(m.origin), v(m.address), v(m.whatsapp), v(m.email), STATUS_LABEL[m.status] || v(m.status)]),
+        styles: { fontSize: 7, cellPadding: 1.8, overflow: 'linebreak', valign: 'middle' },
+        headStyles: { fillColor: PDF_GREEN, textColor: 255 },
+        alternateRowStyles: { fillColor: [245, 250, 246] },
+        columnStyles: { 0: { cellWidth: 8 }, 1: { cellWidth: 30 } },
+        margin: { left: 10, right: 10, bottom: 14 },
+        didDrawPage: (d) => { if (d.pageNumber > 1) pdfHeader(doc, `Daftar Anggota (${label})`); }
+      });
       pdfFooter(doc);
-      doc.save(`${mode === 'ringkas' ? 'Daftar' : 'Data_Lengkap'}_Anggota_IMABA_${new Date().toISOString().slice(0, 10)}.pdf`);
-      Swal.close();
+      doc.save(`Daftar_Anggota_IMABA_${new Date().toISOString().slice(0, 10)}.pdf`);
     } catch (e) {
       console.error(e);
       Swal.fire('Gagal', 'Gagal membuat PDF: ' + e.message, 'error');
     }
-  }
-
-  function chooseDownloadAll() {
-    Swal.fire({
-      title: 'Unduh Semua Anggota',
-      text: `${allMembers.length} anggota sesuai filter saat ini.`,
-      icon: 'question',
-      showCancelButton: true,
-      showDenyButton: true,
-      confirmButtonText: 'Ringkas (tabel)',
-      denyButtonText: 'Lengkap (1 anggota/halaman)',
-      cancelButtonText: 'Batal',
-      confirmButtonColor: '#2d5f3f',
-      denyButtonColor: '#3b82f6',
-      reverseButtons: true
-    }).then(r => {
-      if (r.isConfirmed) downloadAllPDF('ringkas');
-      else if (r.isDenied) downloadAllPDF('lengkap');
-    });
   }
 
   function showDetail(id) {
