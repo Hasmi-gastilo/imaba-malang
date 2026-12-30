@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anggota - Admin IMABA</title>
-  <link rel="stylesheet" href="../css/admin-common.css">
+  <link rel="stylesheet" href="../css/admin-common.css?v=1789040000">
   <!-- SweetAlert2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -39,7 +39,7 @@
 
 <div class="main">
   <header class="topbar">
-    <h1>Verifikasi Pendaftaran</h1>
+    <h1>Data Anggota</h1>
     <div class="user-info">
       <div class="user-avatar" id="topAvatar">A</div>
       <span id="topName">Admin</span>
@@ -80,6 +80,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script type="module" src="../js/api.js?v=1789030000"></script>
 <script src="../js/admin-shared.js"></script>
 <script>
@@ -171,33 +172,139 @@ checkAuth();
     }
   }
 
-  function showDetail(id) {
-    const member = allMembers.find(m => m._id === id);
-    if (!member) return;
+  // ---------- Detail, PDF, dan WhatsApp ----------
+  const STATUS_LABEL = { ACTIVE: 'Aktif', ALUMNI: 'Alumni', PENDING: 'Menunggu', REJECTED: 'Ditolak' };
 
+  function memberFields(m) {
+    const fmt = (d) => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+    const v = (x) => (x === undefined || x === null || String(x).trim() === '') ? '-' : String(x);
+    return [
+      ['Nama Lengkap', v(m.fullName)],
+      ['Status', STATUS_LABEL[m.status] || v(m.status)],
+      ['NIM', v(m.nim)],
+      ['Email', v(m.email)],
+      ['WhatsApp', v(m.whatsapp)],
+      ['Universitas', v(m.university)],
+      ['Fakultas', v(m.faculty)],
+      ['Program Studi', v(m.studyProgram)],
+      ['Angkatan', v(m.batch)],
+      ['Asal Daerah', v(m.origin)],
+      ['Alamat di Malang', v(m.address)],
+      ['Tempat, Tanggal Lahir', `${v(m.birthPlace)}, ${fmt(m.birthDate)}`],
+      ['Pendidikan Bata-Bata', v(m.bataBataEducation)],
+      ['Tahun Lulus', v(m.graduationYear)],
+      ['Terdaftar', fmt(m.created_at)],
+      ['Informasi Tambahan', v(m.additionalInfo)]
+    ];
+  }
+
+  function memberById(id) { return allMembers.find(m => String(m._id) === String(id)); }
+
+  function shareWA(id) {
+    const m = memberById(id);
+    if (!m) return;
+    const lines = memberFields(m).map(([k, val]) => `*${k}:* ${val}`);
+    const text = `*DATA ANGGOTA DPW IMABA MALANG*\n\n${lines.join('\n')}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  }
+
+  async function imageToDataURL(url) {
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      return await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+    } catch (e) { return null; }
+  }
+
+  async function downloadPDF(id) {
+    const m = memberById(id);
+    if (!m) return;
+    if (!window.jspdf) { Swal.fire('Gagal', 'Pustaka PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error'); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = doc.internal.pageSize.getWidth();
+    const H = doc.internal.pageSize.getHeight();
+    const green = [45, 95, 63];
+
+    // Kop
+    doc.setFillColor(...green);
+    doc.rect(0, 0, W, 28, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+    doc.text('DPW IMABA MALANG', 15, 13);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    doc.text('Data Lengkap Anggota', 15, 20);
+
+    // Foto
+    let y = 38;
+    const photo = m.photoUrl ? await imageToDataURL(m.photoUrl) : null;
+    if (photo) {
+      try { doc.addImage(photo, /png/i.test(photo.slice(0, 20)) ? 'PNG' : 'JPEG', W - 15 - 32, y, 32, 40); } catch (e) {}
+    }
+
+    // Nama
+    doc.setTextColor(30, 30, 30);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+    doc.text(doc.splitTextToSize(String(m.fullName || '-'), W - 70), 15, y + 6);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+    doc.text(`${STATUS_LABEL[m.status] || m.status || ''}  |  NIM ${m.nim || '-'}`, 15, y + 14);
+    y = Math.max(y + 24, photo ? y + 46 : y + 24);
+
+    // Tabel data
+    const rows = memberFields(m).filter(([k]) => k !== 'Nama Lengkap');
+    doc.setDrawColor(225, 225, 225);
+    rows.forEach(([k, val]) => {
+      const lines = doc.splitTextToSize(String(val), W - 30 - 60);
+      const h = Math.max(8, lines.length * 5 + 4);
+      if (y + h > H - 20) { doc.addPage(); y = 20; }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(45, 95, 63);
+      doc.text(k, 15, y + 5.5);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(40, 40, 40);
+      doc.text(lines, 75, y + 5.5);
+      doc.line(15, y + h, W - 15, y + h);
+      y += h;
+    });
+
+    // Footer
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8); doc.setTextColor(140, 140, 140);
+      doc.text('Dicetak ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' - DPW IMABA Malang', 15, H - 10);
+      doc.text(`${i}/${pages}`, W - 15, H - 10, { align: 'right' });
+    }
+    const safe = String(m.fullName || 'anggota').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+    doc.save(`Anggota_${safe}.pdf`);
+  }
+
+  function showDetail(id) {
+    const m = memberById(id);
+    if (!m) return;
+    const rows = memberFields(m).map(([k, val]) =>
+      `<tr><td style="padding:6px 0;border-bottom:1px solid #eee;width:42%;color:#666;vertical-align:top">${esc(k)}</td>` +
+      `<td style="padding:6px 0;border-bottom:1px solid #eee;font-weight:600;word-break:break-word">${esc(val)}</td></tr>`).join('');
     Swal.fire({
       title: 'Detail Anggota',
-      html: `
-        <div style="text-align: left; font-size: 0.95rem; line-height: 1.6;">
-          ${member.photoUrl ? `<div style="text-align:center; margin-bottom: 15px;"><img src="${member.photoUrl}" alt="Foto" style="width:100px; height:100px; border-radius:50%; object-fit:cover;"></div>` : ''}
-          <table style="width: 100%; border-collapse: collapse;">
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee; width: 40%;"><strong>Nama Lengkap</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${esc(member.fullName)}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>Email</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${esc(member.email)}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>WhatsApp</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${member.whatsapp || '-'}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>Universitas</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${esc(member.university || '-')}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>Fakultas</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${member.faculty || '-'}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>Prodi</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${member.studyProgram || '-'}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>NIM</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${esc(member.nim || '-')}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>Angkatan</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${member.batch || '-'}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>Asal</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${member.origin || '-'}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>Alamat Malang</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${member.address || '-'}</td></tr>
-            <tr><td style="padding: 5px 0; border-bottom: 1px solid #eee;"><strong>TTL</strong></td><td style="padding: 5px 0; border-bottom: 1px solid #eee;">${member.birthPlace || '-'}, ${member.birthDate || '-'}</td></tr>
-          </table>
-        </div>
-      `,
-      confirmButtonColor: 'var(--primary)',
-      confirmButtonText: 'Tutup',
-      width: '500px'
+      html: `<div style="text-align:left;font-size:0.85rem;line-height:1.5">
+        ${m.photoUrl ? `<div style="text-align:center;margin-bottom:12px"><img src="${esc(safeUrl(m.photoUrl))}" alt="Foto" style="width:84px;height:84px;border-radius:50%;object-fit:cover"></div>` : ''}
+        <table style="width:100%;border-collapse:collapse">${rows}</table></div>`,
+      width: 460,
+      showCancelButton: true,
+      showDenyButton: true,
+      confirmButtonText: 'Unduh PDF',
+      denyButtonText: 'Bagikan WA',
+      cancelButtonText: 'Tutup',
+      confirmButtonColor: '#2d5f3f',
+      denyButtonColor: '#25D366',
+      reverseButtons: true,
+      preConfirm: () => { downloadPDF(id); return false; },
+      preDeny: () => { shareWA(id); return false; }
     });
   }
 

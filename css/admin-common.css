@@ -194,3 +194,83 @@ textarea { resize: vertical; min-height: 120px; }
 .mobile-menu-btn {
     display: none;
 }
+
+/* ==========================================================================
+   POLISH — tampilan lebih ringkas dan rapi (semua halaman admin)
+   ========================================================================== */
+body { font-size: 14px; color: #333; }
+button, input, select, textarea { font-family: inherit; }
+
+.topbar { padding: 0.9rem 1.5rem; }
+.topbar h1 { font-size: 1.15rem; }
+.content { padding: 1.25rem 1.5rem; }
+.card { padding: 1.15rem; border-radius: 0.85rem; margin-bottom: 1.1rem; }
+.card-header { margin-bottom: 1rem; }
+.card-title { font-size: 1rem; }
+
+.sidebar-menu a { padding: 0.65rem 1.25rem; font-size: 0.88rem; }
+.sidebar-header { padding: 1.15rem 1.25rem; }
+
+.stats-grid { gap: 1rem; margin-bottom: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.stat-card { padding: 1.1rem; border-radius: 0.85rem; }
+.stat-content h3 { font-size: 1.6rem; }
+.stat-content p { font-size: 0.82rem; }
+
+.btn { padding: 0.5rem 1rem; font-size: 0.82rem; border-radius: 0.5rem; font-family: inherit; }
+.btn-sm { padding: 0.3rem 0.65rem; font-size: 0.76rem; }
+
+table { font-size: 0.82rem; }
+th { padding: 0.7rem 0.85rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.02em; }
+td { padding: 0.7rem 0.85rem; }
+.badge { font-size: 0.7rem; padding: 0.2rem 0.55rem; }
+
+input, select, textarea { padding: 0.55rem 0.75rem; font-size: 0.85rem; }
+label { font-size: 0.82rem; }
+.form-group { margin-bottom: 1rem; }
+
+.filters { gap: 0.6rem; margin-bottom: 1rem; }
+.filters input, .filters select { min-width: 160px; }
+
+.modal { padding: 1.4rem; border-radius: 0.85rem; }
+.modal-title { font-size: 1.05rem; }
+
+/* Status badge pendaftaran */
+.badge-pending { background: #fef3c7; color: #92400e; }
+.badge-approved { background: #d1fae5; color: #065f46; }
+.badge-rejected { background: #fee2e2; color: #b91c1c; }
+
+/* Tab */
+.tabs { overflow-x: auto; white-space: nowrap; gap: 0.35rem; padding-bottom: 0.4rem; margin-bottom: 1rem; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 0.45rem 0.85rem; font-size: 0.82rem; font-family: inherit; flex-shrink: 0; }
+
+/* Kartu pendaftar */
+.application-card { padding: 0.9rem 1rem; gap: 0.75rem; }
+.application-info { gap: 0.9rem; min-width: 0; }
+.applicant-photo { width: 52px; height: 52px; flex-shrink: 0; }
+.applicant-details { min-width: 0; }
+.applicant-details h3 { font-size: 0.95rem; margin-bottom: 0.25rem; }
+.applicant-details p { font-size: 0.8rem; color: #666; margin-bottom: 0.15rem; word-break: break-word; }
+.application-actions { flex-shrink: 0; }
+
+@media (max-width: 768px) {
+  .topbar { padding: 0.75rem 1rem; }
+  .topbar h1 { font-size: 1rem; }
+  .content { padding: 0.85rem; }
+  .card { padding: 0.95rem; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  .stat-card { padding: 0.9rem; }
+  .stat-content h3 { font-size: 1.35rem; }
+
+  .application-card { flex-direction: column; align-items: stretch; }
+  .application-actions { justify-content: flex-end; }
+  .application-actions .btn { flex: 1; }
+
+  /* Tabel tetap bisa digeser, tapi lebih padat */
+  .table-wrapper { -webkit-overflow-scrolling: touch; }
+  table { min-width: 520px; }
+  th, td { padding: 0.6rem 0.65rem; }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions .btn { width: 100%; }
+  .modal { padding: 1.1rem; }
+}
