@@ -4,3 +4,6 @@ firebase-key.json
 npm-debug.log
 .DS_Store
 .mcp.json
+
+# kredensial deploy lokal
+.env.deploy
