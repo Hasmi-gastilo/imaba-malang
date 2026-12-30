@@ -129,8 +129,8 @@
         <textarea id="newsExcerpt" rows="3" required placeholder="Ringkasan singkat cerpen..."></textarea>
       </div>
       <div class="form-group">
-        <label>Impor dari Word (.docx) <span style="font-weight:400;color:#888">— opsional</span></label>
-        <input type="file" id="wordFile" accept=".docx">
+        <label>Impor dari Word (.docx) atau PDF <span style="font-weight:400;color:#888">— opsional</span></label>
+        <input type="file" id="wordFile" accept=".docx,.pdf">
         <small style="color:#888;">Isi, judul, dan ringkasan akan terisi otomatis dari dokumen. Bisa diedit sebelum disimpan.</small>
       </div>
       <div class="form-group">
@@ -150,6 +150,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script type="module" src="../js/api.js?v=1789050000"></script>
 <script src="../js/admin-shared.js"></script>
 <script>
@@ -255,16 +256,47 @@ checkAuth();
     showModal('newsModal');
   }
 
-  // Impor isi cerpen dari file Word (.docx)
+  // Ambil teks dari PDF (pdf.js), pisahkan paragraf berdasarkan jarak antarbaris
+  async function extractPdfText(buf) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const out = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const content = await (await pdf.getPage(i)).getTextContent();
+      let line = '', lastY = null, lastH = 0;
+      for (const it of content.items) {
+        const y = it.transform[5], h = Math.abs(it.transform[3]) || 12;
+        if (lastY !== null && Math.abs(y - lastY) > h * 0.5) {
+          out.push(line.trim());
+          if (Math.abs(y - lastY) > Math.max(h, lastH) * 1.7) out.push('');
+          line = '';
+        }
+        line += it.str + (it.hasEOL ? ' ' : '');
+        lastY = y; lastH = h;
+      }
+      out.push(line.trim(), '');
+    }
+    // sambung baris yang terpotong dalam satu paragraf
+    return out.join('\n').split(/\n{2,}/).map(par => par.split('\n').join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
+  }
+
+  // Impor isi cerpen dari file Word (.docx) atau PDF
   document.getElementById('wordFile').addEventListener('change', async function(e) {
     const file = e.target.files[0];
     if (!file) return;
-    if (!window.mammoth) { showAdminToast('Pustaka Word belum termuat, periksa internet.', 'error'); return; }
     if (file.size > 10 * 1024 * 1024) { showAdminToast('File terlalu besar (maks. 10MB).', 'error'); e.target.value = ''; return; }
+    const isPdf = /\.pdf$/i.test(file.name);
+    if (!isPdf && !window.mammoth) { showAdminToast('Pustaka Word belum termuat, periksa internet.', 'error'); return; }
+    if (isPdf && !window.pdfjsLib) { showAdminToast('Pustaka PDF belum termuat, periksa internet.', 'error'); return; }
     try {
-      const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      let value;
+      if (isPdf) {
+        value = await extractPdfText(await file.arrayBuffer());
+      } else {
+        value = (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+      }
       const text = value.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
-      if (!text) { showAdminToast('Dokumen kosong atau tidak terbaca.', 'error'); return; }
+      if (!text) { showAdminToast(isPdf ? 'PDF tidak berisi teks (mungkin hasil scan/gambar).' : 'Dokumen kosong atau tidak terbaca.', 'error'); return; }
       const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
       const titleEl = document.getElementById('newsTitle');
       let body = text;
@@ -278,7 +310,7 @@ checkAuth();
       showAdminToast('Isi dokumen berhasil diimpor.');
     } catch (err) {
       console.error(err);
-      showAdminToast('Gagal membaca file. Gunakan format .docx (bukan .doc).', 'error');
+      showAdminToast('Gagal membaca file. Gunakan .docx (bukan .doc) atau PDF.', 'error');
     }
   });
 

@@ -62,6 +62,6 @@ Setelah mengubah file JS/CSS, naikkan query `?v=` pada tag `<script>`/`<link>` a
 ## Menulis Artikel & Cerpen
 
 Admin punya menu terpisah: **Artikel** dan **Cerpen** (selain **Berita**). Isi bisa diketik/ditempel,
-atau diimpor dari file Word (.docx) lewat tombol "Impor dari Word". Pilih **Publish Sekarang** supaya
+atau diimpor dari file Word (.docx) atau PDF lewat tombol "Impor dari Word (.docx) atau PDF". Pilih **Publish Sekarang** supaya
 tampil di beranda (bagian "Artikel" dan "Cerpen"). Keduanya disimpan di tabel `news` dengan kolom
 `category` = `Artikel` / `Cerpen`, jadi tidak perlu tabel baru.
