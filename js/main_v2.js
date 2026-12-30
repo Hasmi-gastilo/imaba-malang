@@ -357,6 +357,7 @@ async function loadHomePageData() {
     
     // Load latest news
     await loadLatestNews();
+    await loadLatestArticles();
     
     // Load upcoming events
     await loadUpcomingEvents();
@@ -438,7 +439,7 @@ async function loadLatestNews() {
   if (!newsGrid) return;
 
   try {
-    const response = await api.getAllNews({ limit: 3, page: 1 });
+    const response = await api.getAllNews({ limit: 3, publishedOnly: true, excludeCategory: 'Artikel' });
     
     // API mereturn array berita di response.data
     const newsItems = Array.isArray(response.data) ? response.data : (response.data?.news || []);
@@ -456,6 +457,28 @@ async function loadLatestNews() {
   } catch (error) {
     console.error('Error loading news:', error);
     showEmptyState(newsGrid, 'Gagal memuat berita. Silakan refresh halaman.');
+  }
+}
+
+/**
+ * Load latest articles (kategori "Artikel") untuk beranda
+ */
+async function loadLatestArticles() {
+  const grid = document.getElementById('articleGrid');
+  const section = document.getElementById('articleSection');
+  if (!grid) return;
+  try {
+    const response = await api.getAllNews({ limit: 3, publishedOnly: true, category: 'Artikel' });
+    const items = Array.isArray(response.data) ? response.data : [];
+    if (response.success && items.length > 0) {
+      grid.innerHTML = '';
+      items.slice(0, 3).forEach(n => grid.appendChild(createNewsCard(n)));
+    } else if (section) {
+      section.style.display = 'none'; // belum ada artikel: sembunyikan bagian ini
+    }
+  } catch (error) {
+    console.error('Error loading articles:', error);
+    if (section) section.style.display = 'none';
   }
 }
 
@@ -796,7 +819,8 @@ async function loadAllNewsPage() {
   if (!newsGridAll) return;
 
   try {
-    const response = await api.getAllNews();
+    const kategori = new URLSearchParams(window.location.search).get('kategori');
+    const response = await api.getAllNews({ publishedOnly: true, ...(kategori ? { category: kategori } : {}) });
     
     const newsItems = Array.isArray(response.data) ? response.data : (response.data?.news || []);
     
@@ -902,7 +926,7 @@ async function loadNewsDetailPage() {
       const sidebarOtherNewsList = document.getElementById('sidebarOtherNewsList');
       if (sidebarOtherNewsList) {
         try {
-          const allNewsResponse = await api.getAllNews();
+          const allNewsResponse = await api.getAllNews({ publishedOnly: true });
           const allNewsItems = Array.isArray(allNewsResponse.data) ? allNewsResponse.data : (allNewsResponse.data?.news || []);
           if (allNewsResponse.success && allNewsItems.length > 0) {
             sidebarOtherNewsList.innerHTML = '';
