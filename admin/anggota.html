@@ -50,6 +50,10 @@
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">Manajemen Anggota IMABA</h2>
+        <button type="button" class="btn btn-primary btn-sm" onclick="chooseDownloadAll()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Unduh Semua
+        </button>
       </div>
 
       <div class="filters">
@@ -81,6 +85,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script type="module" src="../js/api.js?v=1789030000"></script>
 <script src="../js/admin-shared.js"></script>
 <script>
@@ -222,33 +227,48 @@ checkAuth();
     } catch (e) { return null; }
   }
 
-  async function downloadPDF(id) {
-    const m = memberById(id);
-    if (!m) return;
-    if (!window.jspdf) { Swal.fire('Gagal', 'Pustaka PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error'); return; }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const W = doc.internal.pageSize.getWidth();
-    const H = doc.internal.pageSize.getHeight();
-    const green = [45, 95, 63];
+  const PDF_GREEN = [45, 95, 63];
+  const todayStr = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    // Kop
-    doc.setFillColor(...green);
+  function pdfReady() {
+    if (!window.jspdf) { Swal.fire('Gagal', 'Pustaka PDF belum termuat. Periksa koneksi internet lalu coba lagi.', 'error'); return false; }
+    return true;
+  }
+
+  function pdfHeader(doc, subtitle) {
+    const W = doc.internal.pageSize.getWidth();
+    doc.setFillColor(...PDF_GREEN);
     doc.rect(0, 0, W, 28, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
     doc.text('DPW IMABA MALANG', 15, 13);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-    doc.text('Data Lengkap Anggota', 15, 20);
+    doc.text(subtitle, 15, 20);
+  }
 
-    // Foto
+  function pdfFooter(doc) {
+    const W = doc.internal.pageSize.getWidth();
+    const H = doc.internal.pageSize.getHeight();
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8); doc.setTextColor(140, 140, 140);
+      doc.text('Dicetak ' + todayStr() + ' - DPW IMABA Malang', 15, H - 8);
+      doc.text(`${i}/${pages}`, W - 15, H - 8, { align: 'right' });
+    }
+  }
+
+  // Satu anggota = satu halaman (atau lebih jika datanya panjang). Halaman pertama sudah ada di `doc`.
+  async function renderMemberPage(doc, m) {
+    const W = doc.internal.pageSize.getWidth();
+    const H = doc.internal.pageSize.getHeight();
+    pdfHeader(doc, 'Data Lengkap Anggota');
+
     let y = 38;
     const photo = m.photoUrl ? await imageToDataURL(m.photoUrl) : null;
     if (photo) {
       try { doc.addImage(photo, /png/i.test(photo.slice(0, 20)) ? 'PNG' : 'JPEG', W - 15 - 32, y, 32, 40); } catch (e) {}
     }
-
-    // Nama
     doc.setTextColor(30, 30, 30);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
     doc.text(doc.splitTextToSize(String(m.fullName || '-'), W - 70), 15, y + 6);
@@ -256,31 +276,90 @@ checkAuth();
     doc.text(`${STATUS_LABEL[m.status] || m.status || ''}  |  NIM ${m.nim || '-'}`, 15, y + 14);
     y = Math.max(y + 24, photo ? y + 46 : y + 24);
 
-    // Tabel data
-    const rows = memberFields(m).filter(([k]) => k !== 'Nama Lengkap');
     doc.setDrawColor(225, 225, 225);
-    rows.forEach(([k, val]) => {
+    memberFields(m).filter(([k]) => k !== 'Nama Lengkap').forEach(([k, val]) => {
       const lines = doc.splitTextToSize(String(val), W - 30 - 60);
       const h = Math.max(8, lines.length * 5 + 4);
-      if (y + h > H - 20) { doc.addPage(); y = 20; }
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(45, 95, 63);
+      if (y + h > H - 16) { doc.addPage(); y = 20; }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...PDF_GREEN);
       doc.text(k, 15, y + 5.5);
       doc.setFont('helvetica', 'normal'); doc.setTextColor(40, 40, 40);
       doc.text(lines, 75, y + 5.5);
       doc.line(15, y + h, W - 15, y + h);
       y += h;
     });
+  }
 
-    // Footer
-    const pages = doc.getNumberOfPages();
-    for (let i = 1; i <= pages; i++) {
-      doc.setPage(i);
-      doc.setFontSize(8); doc.setTextColor(140, 140, 140);
-      doc.text('Dicetak ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' - DPW IMABA Malang', 15, H - 10);
-      doc.text(`${i}/${pages}`, W - 15, H - 10, { align: 'right' });
+  const pdfName = (m) => String(m.fullName || 'anggota').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+
+  async function downloadPDF(id) {
+    const m = memberById(id);
+    if (!m || !pdfReady()) return;
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    await renderMemberPage(doc, m);
+    pdfFooter(doc);
+    doc.save(`Anggota_${pdfName(m)}.pdf`);
+  }
+
+  // ---------- Unduh semua anggota ----------
+  async function downloadAllPDF(mode) {
+    const list = allMembers.slice();
+    if (!list.length) { Swal.fire('Kosong', 'Tidak ada data anggota untuk diunduh.', 'info'); return; }
+    if (!pdfReady()) return;
+    const { jsPDF } = window.jspdf;
+    const label = document.getElementById('filterStatus').selectedOptions[0].textContent;
+
+    Swal.fire({ title: 'Menyiapkan PDF…', html: `<span id="pdfProg">0 / ${list.length}</span>`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      let doc;
+      if (mode === 'ringkas') {
+        if (!doc?.autoTable && !(new jsPDF().autoTable)) throw new Error('Pustaka tabel PDF belum termuat');
+        doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+        pdfHeader(doc, `Daftar Anggota (${label}) - ${list.length} orang`);
+        doc.autoTable({
+          startY: 34,
+          head: [['No', 'Nama', 'NIM', 'Universitas', 'Program Studi', 'Angkatan', 'WhatsApp', 'Email', 'Status']],
+          body: list.map((m, i) => [i + 1, m.fullName || '-', m.nim || '-', m.university || '-', m.studyProgram || '-', m.batch || '-', m.whatsapp || '-', m.email || '-', STATUS_LABEL[m.status] || m.status || '-']),
+          styles: { fontSize: 8, cellPadding: 2, overflow: 'linebreak' },
+          headStyles: { fillColor: PDF_GREEN, textColor: 255 },
+          alternateRowStyles: { fillColor: [245, 250, 246] },
+          margin: { left: 15, right: 15, bottom: 14 },
+          didDrawPage: (d) => { if (d.pageNumber > 1) pdfHeader(doc, `Daftar Anggota (${label})`); }
+        });
+      } else {
+        doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        for (let i = 0; i < list.length; i++) {
+          if (i > 0) doc.addPage();
+          const el = document.getElementById('pdfProg'); if (el) el.textContent = `${i + 1} / ${list.length}`;
+          await renderMemberPage(doc, list[i]);
+        }
+      }
+      pdfFooter(doc);
+      doc.save(`${mode === 'ringkas' ? 'Daftar' : 'Data_Lengkap'}_Anggota_IMABA_${new Date().toISOString().slice(0, 10)}.pdf`);
+      Swal.close();
+    } catch (e) {
+      console.error(e);
+      Swal.fire('Gagal', 'Gagal membuat PDF: ' + e.message, 'error');
     }
-    const safe = String(m.fullName || 'anggota').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
-    doc.save(`Anggota_${safe}.pdf`);
+  }
+
+  function chooseDownloadAll() {
+    Swal.fire({
+      title: 'Unduh Semua Anggota',
+      text: `${allMembers.length} anggota sesuai filter saat ini.`,
+      icon: 'question',
+      showCancelButton: true,
+      showDenyButton: true,
+      confirmButtonText: 'Ringkas (tabel)',
+      denyButtonText: 'Lengkap (1 anggota/halaman)',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#2d5f3f',
+      denyButtonColor: '#3b82f6',
+      reverseButtons: true
+    }).then(r => {
+      if (r.isConfirmed) downloadAllPDF('ringkas');
+      else if (r.isDenied) downloadAllPDF('lengkap');
+    });
   }
 
   function showDetail(id) {
