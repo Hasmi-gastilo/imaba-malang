@@ -52,4 +52,27 @@
       return '<p>' + inl(b) + '</p>';
     }).join('');
   };
+  // Cari nama penulis di awal isi (baris pendek seperti "Nama (Universitas)" atau "Oleh: Nama").
+  // Mengembalikan { author, content } dengan baris judul-ulang & baris penulis sudah dibuang.
+  window.detectAuthor = function (content, title) {
+    const raw = String(content || '');
+    const strip = (t) => String(t || '').replace(/^#{1,3}\s+/, '').replace(/\*+/g, '').trim();
+    const paras = raw.replace(/\r/g, '').split(/\n{2,}/);
+    let i = 0;
+    while (i < paras.length && !paras[i].trim()) i++;
+    // judul yang diulang di awal isi
+    if (title && i < paras.length && strip(paras[i]).toLowerCase() === String(title).trim().toLowerCase()) i++;
+    for (let k = i; k < Math.min(i + 2, paras.length); k++) {
+      const line = strip(paras[k]).replace(/\s+/g, ' ');
+      if (!line || line.length < 3 || line.length > 120) continue;
+      if (/[.!?…,:;"”]$/.test(line) || /^["“‘']/.test(line)) continue;
+      const byPrefix = /^(oleh|penulis|karya|by)\b[:\s]+/i;
+      if (/\([^)]{2,}\)\s*$/.test(line) || byPrefix.test(line)) {
+        const author = line.replace(byPrefix, '').trim();
+        const rest = paras.slice(0, i).concat(paras.slice(k + 1)).join('\n\n').trim();
+        return { author, content: rest };
+      }
+    }
+    return { author: '', content: paras.slice(i).join('\n\n').trim() };
+  };
 })();

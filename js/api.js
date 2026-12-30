@@ -149,6 +149,12 @@ class API {
 
   _mapNewsFromDB(dbRow) {
     if (!dbRow) return null;
+    // Cerpen/Artikel lama: nama penulis masih tertulis di awal isi -> ambil otomatis
+    let author = dbRow.author, content = dbRow.content;
+    if (!author && ['Cerpen', 'Artikel'].includes(dbRow.category) && window.detectAuthor) {
+      const d = window.detectAuthor(content, dbRow.title);
+      if (d.author) { author = d.author; content = d.content; }
+    }
     return {
       _id: dbRow.id,
       id: dbRow.id,
@@ -158,8 +164,8 @@ class API {
       publishedAt: dbRow.published_at,
       thumbnail: dbRow.thumbnail,
       excerpt: dbRow.excerpt,
-      author: dbRow.author,
-      content: dbRow.content,
+      author: author,
+      content: content,
       tags: dbRow.tags ? (typeof dbRow.tags === 'string' ? dbRow.tags.split(',').map(s=>s.trim()) : dbRow.tags) : [],
       createdAt: dbRow.created_at,
     };
