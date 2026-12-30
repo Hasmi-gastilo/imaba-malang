@@ -7,3 +7,5 @@ npm-debug.log
 
 # kredensial deploy lokal
 .env.deploy
+__pycache__/
+*.pyc
