@@ -21,7 +21,7 @@ css/                  style.css, responsive.css, admin-common.css
 
 ### Tabel Supabase yang dipakai
 `users` (profil + `role`), `homepage_data`, `news`, `pages` (slug `profil`, `sejarah`), `events`,
-`programs`, `pengurus`, `applications` (pendaftar; status `PENDING` / `ACTIVE` / `ALUMNI` / ditolak).
+`programs`, `pengurus`, `applications`, `article_submissions` (artikel kiriman pengunjung) (pendaftar; status `PENDING` / `ACTIVE` / `ALUMNI` / ditolak).
 Storage bucket: `uploads`.
 
 ### Role
@@ -58,3 +58,38 @@ Lalu buka `http://localhost:8000`. Panel admin ada di `/admin/` (login lewat `lo
 
 Unggah seluruh folder ke hosting statis (Vercel, Netlify, GitHub Pages, dll.).
 Setelah mengubah file JS/CSS, naikkan query `?v=` pada tag `<script>`/`<link>` agar cache browser diperbarui.
+
+## Fitur Kirim Artikel
+
+Pengunjung mengirim artikel di `kirim-artikel.html` (ketik/tempel teks, atau unggah file Word/PDF, maks. 5MB).
+Admin meninjaunya di menu **Artikel Masuk**; menerima artikel teks otomatis membuat **draft** di menu Berita.
+
+SQL satu kali di Supabase:
+
+```sql
+create table if not exists public.article_submissions (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz default now(),
+  author_name text not null,
+  author_contact text not null,
+  title text not null,
+  content text,
+  file_url text,
+  file_name text,
+  status text not null default 'PENDING'
+);
+alter table public.article_submissions enable row level security;
+
+-- Pengunjung hanya boleh mengirim (status wajib PENDING), tidak boleh membaca.
+create policy "kirim artikel" on public.article_submissions
+  for insert to anon, authenticated
+  with check (status = 'PENDING' and char_length(title) <= 200);
+
+-- Admin boleh melihat/mengubah/menghapus.
+create policy "admin kelola artikel" on public.article_submissions
+  for all to authenticated
+  using (exists (select 1 from public.users u where u.id = auth.uid() and u.role in ('SUPER_ADMIN','ADMIN','EDITOR')))
+  with check (exists (select 1 from public.users u where u.id = auth.uid() and u.role in ('SUPER_ADMIN','ADMIN','EDITOR')));
+```
+
+Storage `uploads` harus mengizinkan unggah anonim ke folder `artikel/`.

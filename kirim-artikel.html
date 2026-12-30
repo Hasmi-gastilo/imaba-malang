@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirim Artikel - DPW IMABA MALANG</title>
+    <link rel="stylesheet" href="css/style.css?v=1789020000">
+    <link rel="stylesheet" href="css/responsive.css?v=1789010000">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .registration-page {
+            min-height: 100vh;
+            background: var(--off-white);
+            padding: 120px 0 var(--spacing-xxl);
+        }
+
+        .registration-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        .registration-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            padding: var(--spacing-lg);
+        }
+
+        .registration-header {
+            text-align: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .registration-header h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 700;
+        }
+
+        .registration-header p {
+            color: var(--gray);
+            font-size: 1.05rem;
+        }
+
+        .form-section {
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .form-section:last-of-type {
+            border-bottom: none;
+        }
+
+        .form-section h3 {
+            color: var(--primary);
+            font-size: 1.15rem;
+            margin-bottom: var(--spacing-md);
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: var(--spacing-xs);
+            color: var(--dark-gray);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group label.required::after {
+            content: ' *';
+            color: var(--danger);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 8px 12px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: var(--font-primary);
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45, 95, 63, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .photo-upload {
+            border: 2px dashed var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .photo-upload:hover {
+            border-color: var(--primary);
+            background: var(--off-white);
+        }
+
+        .photo-upload input[type="file"] {
+            display: none;
+        }
+
+        .photo-preview {
+            margin-top: var(--spacing-md);
+            display: none;
+        }
+
+        .photo-preview img {
+            max-width: 200px;
+            border-radius: var(--radius-md);
+            
+        }
+
+        .form-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: flex-end;
+            margin-top: var(--spacing-xl);
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: var(--white);
+            padding: var(--spacing-md) var(--spacing-xl);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-submit:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background: var(--light-gray);
+            color: var(--dark-gray);
+            padding: var(--spacing-md) var(--spacing-xl);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-cancel:hover {
+            background: var(--gray);
+            color: var(--white);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .info-box h4 {
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.1rem;
+        }
+
+        .info-box ul {
+            list-style-position: inside;
+            opacity: 0.95;
+        }
+
+        .info-box li {
+            margin-bottom: var(--spacing-xs);
+        }
+
+
+        /* Form selalu 1 kolom (tidak ada yang bersusun 2) */
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .form-section > .form-group { margin-bottom: 0.75rem; }
+
+        /* Ukuran lebih ringkas */
+        .registration-card { border-radius: var(--radius-md); padding: 1.25rem; }
+        .registration-header h1 { font-size: 1.25rem; margin-bottom: 0.35rem; }
+        .registration-header p { font-size: 0.85rem; }
+        .info-box { padding: 0.85rem 1rem; }
+        .info-box h4 { font-size: 0.9rem; margin-bottom: 0.4rem; }
+        .info-box ul { font-size: 0.8rem; padding-left: 0; }
+        .info-box li { margin-bottom: 0.2rem; }
+        .form-section { margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom-width: 1px; }
+        .form-section h3 { font-size: 1rem; margin-bottom: 0.75rem; }
+        .form-group label { font-size: 0.82rem; margin-bottom: 0.3rem; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.55rem 0.75rem;
+            border-width: 1.5px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+        }
+        .form-group textarea { min-height: 80px; }
+        .photo-upload { padding: 1rem; font-size: 0.85rem; border-radius: var(--radius-sm); }
+        .photo-upload small { font-size: 0.75rem; }
+        .photo-preview img { max-width: 120px; }
+        .form-actions { margin-top: 1rem; gap: 0.6rem; }
+        .btn-submit,
+        .btn-cancel {
+            padding: 0.65rem 1.25rem;
+            font-size: 0.9rem;
+            border-radius: var(--radius-sm);
+        }
+        .btn-submit { flex: 1; }
+
+        @media (max-width: 768px) {
+            .registration-page { padding: 90px 0 var(--spacing-lg); }
+            .registration-container { padding: 0 0.85rem; }
+            .registration-card { padding: 1rem; }
+        }
+
+        .mode-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
+        .mode-tab { flex: 1; padding: 0.55rem; border: 1.5px solid var(--light-gray); background: var(--white); border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; color: var(--gray); cursor: pointer; font-family: inherit; }
+        .mode-tab.active { border-color: var(--primary); background: var(--off-white); color: var(--primary); }
+        .mode-panel { display: none; }
+        .mode-panel.active { display: block; }
+        .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+        .file-name { margin-top: 0.5rem; font-size: 0.82rem; color: var(--primary); word-break: break-all; }
+        .hint { font-size: 0.78rem; color: var(--gray); margin-top: 0.3rem; }
+        #articleText { min-height: 220px; }
+    </style>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="js/sanitize.js?v=2"></script>
+</head>
+<body>
+    <!-- CSS-only Toggles (No JS needed) -->
+    <input type="checkbox" id="dark-mode-toggle" style="display: none;">
+    <!-- Navigation -->
+    <nav class="navbar scrolled" id="navbar" style="background-color: var(--bg-card); box-shadow: var(--shadow-sm);">
+        <div class="container navbar-container">
+            <!-- Mobile Top Bar (replaces brand on mobile) -->
+            <div class="mobile-top-bar">
+                <a href="index.html" class="mobile-logo">
+                    <img src="img/logo-imaba.png" alt="Logo IMABA Malang" style="height: 40px; width: auto; object-fit: contain;">
+                </a>
+                <form action="pencarian.html" method="GET" class="mobile-search-container" style="flex:1; position:relative; display:flex; align-items:center;">
+                    <input type="text" name="q" id="mobileSearchInput" placeholder="Search..." class="mobile-search-input">
+                    <button type="submit" style="background:none; border:none; padding:0; position:absolute; left:10px; display:flex; align-items:center;">
+                        <svg class="mobile-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line style="position:static;"></svg>
+                    </button>
+                </form>
+                <div class="mobile-top-actions">
+                    <label for="dark-mode-toggle" class="icon-btn" id="mobileDarkModeBtn" aria-label="Dark Mode" style="cursor: pointer; display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></label>
+                    <a href="login.html" class="icon-btn" id="mobileUserBtn" aria-label="User Profile" style="cursor: pointer; display:flex;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
+                    <label for="sidebar-toggle" class="icon-btn mobile-hamburger" id="mobileSidebarBtn" aria-label="Menu" style="cursor: pointer; display:flex;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></label>
+                </div>
+            </div>
+
+            <div class="nav-brand">
+                <a href="index.html" class="brand-text">
+                    <img src="img/logo-imaba.png" alt="Logo IMABA" style="height: 40px; width: auto; object-fit: contain;">
+                    <h3>IMABA<span>Malang</span></h3>
+                </a>
+            </div>
+            
+            <button class="mobile-toggle" id="mobileToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-menu-wrapper" id="navMenu">
+                <ul class="nav-menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle">Profil <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="profil.html">Tentang Kami</a></li>
+                            <li><a href="sejarah.html">Sejarah</a></li>
+                            <li><a href="kepengurusan.html">Kepengurusan</a></li>
+                            <li><a href="mars-hymne.html">Mars & Hymne</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="berita.html">Berita</a></li>
+                    <li><a href="agenda.html">Agenda</a></li>
+                    <li><a href="program.html">Program</a></li>
+                </ul>
+                <div class="nav-actions">
+                                        <form action="pencarian.html" method="GET" class="nav-search-container" id="navSearchForm">
+                        <input type="text" name="q" class="nav-search-input" placeholder="Cari..." id="navSearchInput">
+                        <button type="button" class="nav-search-icon" aria-label="Search" id="navSearchBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </button>
+                    </form>
+                    <a href="daftar.html" class="btn btn-daftar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        Daftar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <div class="registration-page">
+        <div class="registration-container">
+            <div class="registration-card">
+                <div class="registration-header">
+                    <h1>Kirim Artikel</h1>
+                    <p>Punya tulisan untuk dibagikan? Kirim ke redaksi IMABA Malang. Artikel akan dibaca dan diseleksi admin sebelum terbit.</p>
+                </div>
+
+                <form id="articleForm">
+                    <div class="hp-field" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+
+                    <div class="form-section">
+                        <h3>1. Data Penulis</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Nama</label>
+                                <input type="text" name="author_name" maxlength="120" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">WhatsApp / Email</label>
+                                <input type="text" name="author_contact" maxlength="120" placeholder="08xxxxxxxxxx atau email" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>2. Artikel</h3>
+                        <div class="form-group" style="margin-bottom:0.9rem">
+                            <label class="required">Judul Artikel</label>
+                            <input type="text" name="title" maxlength="200" required>
+                        </div>
+
+                        <div class="mode-tabs">
+                            <button type="button" class="mode-tab active" data-mode="text">Tulis / Salin</button>
+                            <button type="button" class="mode-tab" data-mode="file">Unggah Word</button>
+                        </div>
+
+                        <div class="mode-panel active" id="panel-text">
+                            <div class="form-group">
+                                <textarea name="content" id="articleText" maxlength="50000" placeholder="Tulis atau tempel (paste) artikel Anda di sini…"></textarea>
+                                <div class="hint"><span id="charCount">0</span> / 50.000 karakter</div>
+                            </div>
+                        </div>
+
+                        <div class="mode-panel" id="panel-file">
+                            <div class="photo-upload" onclick="document.getElementById('fileInput').click()">
+                                <p>Klik untuk memilih file</p>
+                                <small>Format: .docx, .doc, .pdf (maks. 5MB)</small>
+                                <div class="file-name" id="fileName"></div>
+                            </div>
+                            <input type="file" id="fileInput" name="file" accept=".doc,.docx,.pdf">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="window.location.href='berita.html'">Batal</button>
+                        <button type="submit" class="btn-submit" id="submitBtn">Kirim Artikel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/api.js?v=1789050000"></script>
+    <script>
+        const form = document.getElementById('articleForm');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const submitBtn = document.getElementById('submitBtn');
+        const text = document.getElementById('articleText');
+        let mode = 'text';
+
+        document.querySelectorAll('.mode-tab').forEach(btn => btn.addEventListener('click', () => {
+            mode = btn.dataset.mode;
+            document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b === btn));
+            document.getElementById('panel-text').classList.toggle('active', mode === 'text');
+            document.getElementById('panel-file').classList.toggle('active', mode === 'file');
+        }));
+
+        text.addEventListener('input', () => { document.getElementById('charCount').textContent = text.value.length.toLocaleString('id-ID'); });
+
+        fileInput.addEventListener('change', () => {
+            const f = fileInput.files[0];
+            if (!f) { fileName.textContent = ''; return; }
+            if (f.size > 5 * 1024 * 1024) { Swal.fire('File terlalu besar', 'Ukuran maksimal 5MB.', 'warning'); fileInput.value = ''; fileName.textContent = ''; return; }
+            fileName.textContent = f.name;
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(form);
+            // kirim hanya cara yang dipilih
+            if (mode === 'text') fd.delete('file'); else fd.set('content', '');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mengirim...';
+            try {
+                let retries = 0;
+                while (!window.api && retries++ < 50) await new Promise(r => setTimeout(r, 100));
+                if (!window.api) throw new Error('Sistem sedang memuat, coba lagi sebentar.');
+
+                const res = await window.api.createArticleSubmission(fd);
+                if (res.success) {
+                    await Swal.fire({ icon: 'success', title: 'Artikel terkirim', text: 'Terima kasih! Redaksi akan menghubungi Anda jika artikel dipilih untuk terbit.', confirmButtonColor: '#2d5f3f' });
+                    window.location.href = 'berita.html';
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Gagal mengirim', text: res.message || 'Terjadi kesalahan.', confirmButtonColor: '#2d5f3f' });
+                    submitBtn.disabled = false; submitBtn.textContent = 'Kirim Artikel';
+                }
+            } catch (err) {
+                Swal.fire({ icon: 'error', title: 'Gagal mengirim', text: err.message, confirmButtonColor: '#2d5f3f' });
+                submitBtn.disabled = false; submitBtn.textContent = 'Kirim Artikel';
+            }
+        });
+    </script>
+</body>
+</html>
