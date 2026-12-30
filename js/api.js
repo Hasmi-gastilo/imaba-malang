@@ -158,6 +158,7 @@ class API {
       publishedAt: dbRow.published_at,
       thumbnail: dbRow.thumbnail,
       excerpt: dbRow.excerpt,
+      author: dbRow.author,
       content: dbRow.content,
       tags: dbRow.tags ? (typeof dbRow.tags === 'string' ? dbRow.tags.split(',').map(s=>s.trim()) : dbRow.tags) : [],
       createdAt: dbRow.created_at,
@@ -171,6 +172,7 @@ class API {
     if (payload.thumbnail !== undefined) dbPayload.thumbnail = payload.thumbnail;
     if (payload.excerpt !== undefined) dbPayload.excerpt = payload.excerpt;
     if (payload.content !== undefined) dbPayload.content = payload.content;
+    if (payload.author !== undefined) dbPayload.author = payload.author || null;
     
     if (payload.isPublished !== undefined) {
       dbPayload.is_published = payload.isPublished;
