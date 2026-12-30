@@ -274,3 +274,22 @@ label { font-size: 0.82rem; }
   .form-actions .btn { width: 100%; }
   .modal { padding: 1.1rem; }
 }
+
+/* Tabel Berita / Artikel / Cerpen: ringkas, judul satu baris */
+.news-table .col-title { max-width: 260px; overflow: hidden; white-space: nowrap; }
+.news-table .t-title, .news-table .t-sub {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.news-table .t-sub { color: #888; font-size: 0.75rem; margin-top: 2px; }
+.news-table td:last-child { white-space: nowrap; }
+@media (max-width: 768px) {
+  .news-table { min-width: 0; table-layout: auto; }
+  .news-table th:nth-child(1), .news-table td:nth-child(1),   /* # */
+  .news-table th:nth-child(4), .news-table td:nth-child(4),   /* Kategori */
+  .news-table th:nth-child(6), .news-table td:nth-child(6) { display: none; } /* Tanggal */
+  .news-table th, .news-table td { padding: 0.55rem 0.5rem; }
+  .news-table .img-preview { width: 44px; height: 32px; }
+  .news-table .col-title { max-width: 140px; }
+  .news-table td:last-child { white-space: normal; }
+  .news-table td:last-child .btn { display: block; width: 100%; margin: 0 0 4px; padding: 4px 8px; font-size: 0.72rem; }
+}

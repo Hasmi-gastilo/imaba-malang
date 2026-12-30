@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kelola Berita - Admin IMABA</title>
   
-  <link rel="stylesheet" href="../css/admin-common.css?v=1789040000">
+  <link rel="stylesheet" href="../css/admin-common.css?v=1789080000">
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
   <script src="../js/sanitize.js?v=4"></script>
   <script src="../js/reflow.js?v=2"></script>
@@ -76,7 +76,7 @@
       </div>
 
       <div class="table-wrapper">
-        <table id="newsTable">
+        <table id="newsTable" class="news-table">
           <thead>
             <tr>
               <th>#</th>
@@ -226,7 +226,7 @@ checkAuth();
       <tr data-id="${esc(n._id)}" data-published="${esc(n.isPublished)}" data-category="${esc(n.category)}">
         <td>${i + 1}</td>
         <td>${n.thumbnail ? `<img src="${esc(safeUrl(n.thumbnail))}" class="img-preview" onerror="this.style.display='none'">` : '<span style="color:#ccc;font-size:0.8rem">—</span>'}</td>
-        <td><strong>${esc(n.title)}</strong><br><small style="color:#888">${esc(truncate(n.excerpt || '', 60))}</small></td>
+        <td class="col-title"><strong class="t-title">${esc(n.title)}</strong>${n.author ? `<small class="t-sub">${esc(n.author)}</small>` : ''}</td>
         <td><span class="badge badge-secondary">${esc(n.category)}</span></td>
         <td><span class="badge ${n.isPublished ? 'badge-success' : 'badge-warning'}">${n.isPublished ? 'Published' : 'Draft'}</span></td>
         <td>${n.isPublished ? formatDate(n.publishedAt) : '-'}</td>
