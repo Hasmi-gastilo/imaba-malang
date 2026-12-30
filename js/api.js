@@ -1,5 +1,10 @@
 import { supabase } from './supabase-init.js?v=1788698000';
 
+// SEMENTARA: email yang boleh masuk panel admin walau belum punya baris di tabel `users`.
+// Cocokkan persis (bukan potongan teks). HAPUS isinya setelah baris SUPER_ADMIN dibuat di Supabase.
+const BOOTSTRAP_ADMIN_EMAILS = ['imabamalang541@gmail.com'];
+const isBootstrapAdmin = (email) => BOOTSTRAP_ADMIN_EMAILS.includes(String(email || '').trim().toLowerCase());
+
 class API {
   constructor() {
     this.user = null;
@@ -48,6 +53,12 @@ class API {
       if (profileData) {
         role = profileData.role || 'MEMBER';
         username = profileData.username || profileData.email || 'Admin';
+      }
+      else if (isBootstrapAdmin(user.email)) {
+        role = 'SUPER_ADMIN';
+        username = 'Super Admin';
+        profileNote = '';
+        console.warn('Memakai akses admin sementara: buat baris SUPER_ADMIN di tabel users lalu kosongkan BOOTSTRAP_ADMIN_EMAILS.');
       }
       
       const userObj = {
@@ -805,7 +816,7 @@ window.requireAdmin = function() {
       if (session) {
         const { data: profile } = await supabase
           .from('users').select('role').eq('id', session.user.id).single();
-        ok = !!profile && ADMIN_ROLES.includes(profile.role);
+        ok = (!!profile && ADMIN_ROLES.includes(profile.role)) || (!profile && isBootstrapAdmin(session.user.email));
       }
       if (!ok) {
         localStorage.removeItem('user');
