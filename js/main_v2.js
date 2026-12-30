@@ -942,7 +942,14 @@ async function loadNewsDetailPage() {
       }
       
       // Render HTML content safely
-      contentEl.innerHTML = sanitizeHTML(news.content.replace(/\n/g, '<br>'));
+      const raw = news.content || '';
+      if (/<(p|div|h[1-6]|ul|ol|br|table)\b/i.test(raw)) {
+        contentEl.innerHTML = sanitizeHTML(raw.replace(/\n/g, '<br>'));
+      } else {
+        // Teks biasa: baris kosong = paragraf baru, baris tunggal = pindah baris
+        contentEl.innerHTML = raw.replace(/\r/g, '').split(/\n{2,}/).map(t => t.trim()).filter(Boolean)
+          .map(t => '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>').join('');
+      }
       document.title = `${news.title} - DPW IMABA Malang`;
       
       // Load other news for sidebar

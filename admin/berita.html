@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/admin-common.css?v=1789040000">
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
   <script src="../js/sanitize.js?v=2"></script>
+  <script src="../js/reflow.js?v=1"></script>
 </head>
 <body>
 
@@ -149,7 +150,10 @@
         <small style="color:#888;">Isi, judul, dan ringkasan akan terisi otomatis dari dokumen. Bisa diedit sebelum disimpan.</small>
       </div>
       <div class="form-group">
-        <label>Isi Berita (Konten) *</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+          <label>Isi Berita (Konten) *</label>
+          <button type="button" class="btn btn-secondary" style="padding:3px 10px;font-size:.78rem" onclick="rapikanIsi()">Rapikan paragraf</button>
+        </div>
         <textarea id="newsContent" rows="8" required placeholder="Tulis isi berita lengkap di sini..."></textarea>
       </div>
       <div class="form-group">
@@ -295,6 +299,14 @@ checkAuth();
     return out.join('\n').split(/\n{2,}/).map(par => par.split('\n').join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
   }
 
+  // Rapikan paragraf: sambung baris yang terpotong (hasil salin dari PDF/Word)
+  function rapikanIsi() {
+    const el = document.getElementById('newsContent');
+    if (!el.value.trim()) return;
+    el.value = reflowText(el.value, document.getElementById('newsTitle').value);
+    showAdminToast('Paragraf dirapikan. Periksa dulu, lalu simpan.');
+  }
+
   // Impor isi artikel dari file Word (.docx) atau PDF
   document.getElementById('wordFile').addEventListener('change', async function(e) {
     const file = e.target.files[0];
@@ -319,6 +331,7 @@ checkAuth();
         titleEl.value = lines[0];
         body = text.slice(text.indexOf(lines[0]) + lines[0].length).trim();
       }
+      body = window.reflowText ? reflowText(body) : body;
       document.getElementById('newsContent').value = body;
       const ex = document.getElementById('newsExcerpt');
       if (!ex.value) ex.value = body.replace(/\s+/g, ' ').slice(0, 160);
