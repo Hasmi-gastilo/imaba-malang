@@ -13,7 +13,7 @@ Unggah situs ke cPanel lewat FTP/FTPS. Kredensial dibaca dari file .env.deploy (
   FTP_DIR=public_html            (opsional; folder tujuan relatif ke home akun FTP)
   FTP_TLS=1                      (opsional; 1 = FTPS, 0 = FTP biasa. Default 1, otomatis turun ke FTP biasa jika gagal)
 """
-import ftplib, os, ssl, sys, glob
+import ftplib, io, os, ssl, sys, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -72,6 +72,23 @@ def ensure_dir(ftp, path, cache):
         pass  # sudah ada
     cache.add(path)
 
+CP_END = '# END cPanel-generated php ini directives, do not edit'
+
+def merged_htaccess(ftp):
+    """Pertahankan blok pengaturan PHP buatan cPanel di .htaccess server, lalu tambahkan aturan situs."""
+    local = open('.htaccess', 'rb').read().decode('utf-8')
+    buf = io.BytesIO()
+    try:
+        ftp.retrbinary('RETR .htaccess', buf.write)
+    except ftplib.error_perm:
+        return local.encode('utf-8')
+    remote = buf.getvalue().decode('utf-8', 'replace')
+    if 'BEGIN cPanel-generated' in remote and CP_END in remote:
+        block = remote[:remote.index(CP_END) + len(CP_END)]
+        print('  (.htaccess: blok cPanel di server dipertahankan)')
+        return (block + '\n\n' + local).encode('utf-8')
+    return local.encode('utf-8')
+
 def main():
     args = set(sys.argv[1:])
     files = site_files()
@@ -99,8 +116,11 @@ def main():
     ok = 0
     for f in files:
         ensure_dir(ftp, os.path.dirname(f), made)
-        with open(f, 'rb') as fh:
-            ftp.storbinary('STOR ' + f, fh)
+        if f == '.htaccess':
+            ftp.storbinary('STOR ' + f, io.BytesIO(merged_htaccess(ftp)))
+        else:
+            with open(f, 'rb') as fh:
+                ftp.storbinary('STOR ' + f, fh)
         ok += 1
         print(f'[{ok}/{len(files)}] {f}')
     ftp.quit()
