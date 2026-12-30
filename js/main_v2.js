@@ -358,6 +358,7 @@ async function loadHomePageData() {
     // Load latest news
     await loadLatestNews();
     await loadLatestArticles();
+    await loadLatestCerpen();
     
     // Load upcoming events
     await loadUpcomingEvents();
@@ -439,7 +440,7 @@ async function loadLatestNews() {
   if (!newsGrid) return;
 
   try {
-    const response = await api.getAllNews({ limit: 3, publishedOnly: true, excludeCategory: 'Artikel' });
+    const response = await api.getAllNews({ limit: 3, publishedOnly: true, excludeCategory: ['Artikel', 'Cerpen'] });
     
     // API mereturn array berita di response.data
     const newsItems = Array.isArray(response.data) ? response.data : (response.data?.news || []);
@@ -478,6 +479,28 @@ async function loadLatestArticles() {
     }
   } catch (error) {
     console.error('Error loading articles:', error);
+    if (section) section.style.display = 'none';
+  }
+}
+
+/**
+ * Load cerpen terbaru (kategori "Cerpen") untuk beranda
+ */
+async function loadLatestCerpen() {
+  const grid = document.getElementById('cerpenGrid');
+  const section = document.getElementById('cerpenSection');
+  if (!grid) return;
+  try {
+    const response = await api.getAllNews({ limit: 3, publishedOnly: true, category: 'Cerpen' });
+    const items = Array.isArray(response.data) ? response.data : [];
+    if (response.success && items.length > 0) {
+      grid.innerHTML = '';
+      items.slice(0, 3).forEach(n => grid.appendChild(createNewsCard(n)));
+    } else if (section) {
+      section.style.display = 'none'; // belum ada cerpen: sembunyikan bagian ini
+    }
+  } catch (error) {
+    console.error('Error loading cerpen:', error);
     if (section) section.style.display = 'none';
   }
 }

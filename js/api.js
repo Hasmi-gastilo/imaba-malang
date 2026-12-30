@@ -193,7 +193,7 @@ class API {
       // Halaman publik hanya boleh menampilkan yang sudah dipublish
       if (params.publishedOnly) query = query.eq('is_published', true);
       if (params.category) query = query.eq('category', params.category);
-      if (params.excludeCategory) query = query.neq('category', params.excludeCategory);
+      if (params.excludeCategory) [].concat(params.excludeCategory).forEach(c => { query = query.neq('category', c); });
       
       if (params.limit) {
         query = query.limit(params.limit);

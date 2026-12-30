@@ -59,7 +59,9 @@ Lalu buka `http://localhost:8000`. Panel admin ada di `/admin/` (login lewat `lo
 Unggah seluruh folder ke hosting statis (Vercel, Netlify, GitHub Pages, dll.).
 Setelah mengubah file JS/CSS, naikkan query `?v=` pada tag `<script>`/`<link>` agar cache browser diperbarui.
 
-## Menulis Artikel
+## Menulis Artikel & Cerpen
 
-Artikel ditulis langsung oleh admin di menu **Berita** (kategori **Artikel**). Isi bisa diketik/ditempel,
-atau diimpor dari file Word (.docx) lewat tombol "Impor dari Word" di formulir.
+Admin punya menu terpisah: **Artikel** dan **Cerpen** (selain **Berita**). Isi bisa diketik/ditempel,
+atau diimpor dari file Word (.docx) lewat tombol "Impor dari Word". Pilih **Publish Sekarang** supaya
+tampil di beranda (bagian "Artikel" dan "Cerpen"). Keduanya disimpan di tabel `news` dengan kolom
+`category` = `Artikel` / `Cerpen`, jadi tidak perlu tabel baru.
