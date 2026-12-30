@@ -1,8 +1,8 @@
 import { supabase } from './supabase-init.js?v=1788698000';
 
-// SEMENTARA: email yang boleh masuk panel admin walau belum punya baris di tabel `users`.
-// Cocokkan persis (bukan potongan teks). HAPUS isinya setelah baris SUPER_ADMIN dibuat di Supabase.
-const BOOTSTRAP_ADMIN_EMAILS = ['imabamalang541@gmail.com'];
+// Cadangan darurat: email yang boleh masuk panel admin walau baris di tabel `users` tidak terbaca.
+// Dikosongkan: akses admin sekarang HANYA dari kolom `role` di tabel `users` (Supabase).
+const BOOTSTRAP_ADMIN_EMAILS = [];
 const isBootstrapAdmin = (email) => BOOTSTRAP_ADMIN_EMAILS.includes(String(email || '').trim().toLowerCase());
 
 class API {
