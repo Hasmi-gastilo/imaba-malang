@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - DPW IMABA MALANG</title>
+    <link rel="preconnect" href="https://gwbmnpjtdhoqwjiiozmd.supabase.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="prefetch" href="admin/index.html">
+    <link rel="prefetch" href="css/admin-common.css?v=1789080000">
+    <link rel="prefetch" href="js/admin-shared.js">
     <link rel="stylesheet" href="css/style.css?v=1789060000">
     <link rel="stylesheet" href="css/responsive.css?v=1789010000">
     <style>
@@ -129,6 +134,26 @@
             background: var(--gray);
             cursor: not-allowed;
         }
+
+        .btn-login-submit.is-success { background: #198754 !important; transform: none; }
+        .btn-login-submit .btn-ico { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .login-toast {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+            width: max-content; max-width: min(92vw, 420px); z-index: 9999;
+            display: flex; align-items: flex-start; gap: 10px;
+            background: #fff; color: #1f2937; font-size: .85rem; line-height: 1.45;
+            padding: .75rem 1rem; border-radius: 12px; border-left: 4px solid var(--tc, #0d6efd);
+            box-shadow: 0 10px 30px rgba(0,0,0,.18);
+            animation: toastIn .25s ease;
+        }
+        .login-toast.error { --tc: #dc3545; }
+        .login-toast.success { --tc: #198754; }
+        .login-toast svg { flex: none; margin-top: 1px; color: var(--tc); }
+        .login-toast.out { animation: toastOut .2s ease forwards; }
+        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes toastOut { to { opacity: 0; transform: translate(-50%, -12px); } }
 
         .login-footer {
             text-align: center;
@@ -291,7 +316,7 @@
 
             // Disable submit button
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Memproses...';
+            submitBtn.innerHTML = '<span class="btn-ico"><span class="spinner"></span>Memproses...</span>';
 
             try {
                 if (!window.api) {
@@ -303,22 +328,16 @@
                 const response = await window.api.login(email, password);
                 
                 if (response.success) {
-                    // Show success message
                     const isAdminRole = window.hasRole(['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'KADERISASI_ADMIN']);
-                    console.log('Login role:', response.user.role);
-                    showToast(isAdminRole
-                        ? 'Login berhasil! Mengalihkan...'
-                        : 'Login berhasil, tetapi role akun ini "' + response.user.role + '" (bukan admin).' + (response.profileNote ? ' Penyebab: ' + response.profileNote + '.' : ' Cek kolom role di tabel users.'),
-                        isAdminRole ? 'success' : 'error');
-
-                    // Redirect based on role
-                    setTimeout(() => {
-                        if (window.hasRole(['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'KADERISASI_ADMIN'])) {
-                            window.location.href = './admin/index.html';
-                        } else {
-                            window.location.href = 'index.html';
-                        }
-                    }, isAdminRole ? 1500 : 5000);
+                    if (isAdminRole) {
+                        // Admin: tampilkan tombol sukses lalu langsung pindah (tanpa jeda buatan)
+                        submitBtn.classList.add('is-success');
+                        submitBtn.innerHTML = '<span class="btn-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Berhasil, membuka dasbor...</span>';
+                        window.location.replace('./admin/index.html');
+                    } else {
+                        showToast('Login berhasil, tetapi role akun ini "' + response.user.role + '" (bukan admin).' + (response.profileNote ? ' Penyebab: ' + response.profileNote + '.' : ' Cek kolom role di tabel users.'), 'error', 6000);
+                        setTimeout(() => { window.location.href = 'index.html'; }, 5000);
+                    }
                 } else {
                     showToast(response.message || 'Login gagal', 'error');
                     submitBtn.disabled = false;
@@ -341,58 +360,22 @@
             errorEl.classList.add('show');
         }
 
-        function showToast(message, type = 'info') {
+        function showToast(message, type = 'info', ms = 4000) {
+            document.querySelectorAll('.login-toast').forEach(t => t.remove());
+            const icons = {
+                success: '<polyline points="20 6 9 17 4 12"/>',
+                error: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+                info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+            };
             const toast = document.createElement('div');
-            toast.className = `toast toast-${type}`;
-            toast.textContent = message;
-            
-            toast.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8'};
-                color: white;
-                padding: 1rem 1.5rem;
-                border-radius: 8px;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-                z-index: 9999;
-                animation: slideIn 0.3s ease;
-            `;
-            
+            toast.className = 'login-toast ' + type;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + (icons[type] || icons.info) + '</svg><span></span>';
+            toast.lastChild.textContent = message;
             document.body.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.style.animation = 'slideOut 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            setTimeout(() => { toast.classList.add('out'); setTimeout(() => toast.remove(), 220); }, ms);
         }
 
-        // Add CSS animations
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes slideIn {
-                from {
-                    transform: translateX(100%);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-            
-            @keyframes slideOut {
-                from {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-                to {
-                    transform: translateX(100%);
-                    opacity: 0;
-                }
-            }
-        `;
-        document.head.appendChild(style);
     </script>
     
 
