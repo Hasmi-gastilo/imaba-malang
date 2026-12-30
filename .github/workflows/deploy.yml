@@ -38,7 +38,7 @@ jobs:
         if: steps.chk.outputs.ready == 'true'
         run: |
           mkdir dist
-          cp -R *.html robots.txt sitemap.xml admin css js img .htaccess dist/
+          cp -R *.html og.php robots.txt sitemap.xml admin css js img .htaccess dist/
 
       - name: Upload ke cPanel
         if: steps.chk.outputs.ready == 'true'

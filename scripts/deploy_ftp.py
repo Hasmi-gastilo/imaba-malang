@@ -30,7 +30,7 @@ def load_env(path='.env.deploy'):
     return env
 
 def site_files():
-    files = glob.glob('*.html') + ['robots.txt', 'sitemap.xml', '.htaccess']
+    files = glob.glob('*.html') + ['og.php', 'robots.txt', 'sitemap.xml', '.htaccess']
     for d in ('admin', 'css', 'js', 'img'):
         for base, _, names in os.walk(d):
             files += [os.path.join(base, n) for n in names]

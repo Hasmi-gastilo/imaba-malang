@@ -12,6 +12,19 @@ RedirectMatch 404 /\.git
 </FilesMatch>
 RedirectMatch 404 ^/supabase(/|$)
 
+# --- Pratinjau link untuk WhatsApp/Facebook/Telegram dll. ---
+# Halaman detail dibuat lewat JavaScript, jadi crawler diarahkan ke og.php yang menghasilkan
+# judul, deskripsi, dan gambar sesuai berita/agenda. Pengunjung biasa tidak terpengaruh.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_USER_AGENT} (WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Pinterest|SkypeUriPreview|Applebot|Signal) [NC]
+  RewriteCond %{QUERY_STRING} (^|&)id=[0-9a-fA-F-]{36}(&|$)
+  RewriteRule ^berita-detail\.html$ og.php?type=berita [QSA,L]
+  RewriteCond %{HTTP_USER_AGENT} (WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Pinterest|SkypeUriPreview|Applebot|Signal) [NC]
+  RewriteCond %{QUERY_STRING} (^|&)id=[0-9a-fA-F-]{36}(&|$)
+  RewriteRule ^agenda-detail\.html$ og.php?type=agenda [QSA,L]
+</IfModule>
+
 # --- Header keamanan dasar ---
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
