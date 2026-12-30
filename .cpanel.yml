@@ -6,4 +6,4 @@ deployment:
   tasks:
     - export DEPLOYPATH=$HOME/public_html/
     - /bin/mkdir -p $DEPLOYPATH
-    - /bin/cp -R *.html admin css js img .htaccess $DEPLOYPATH
+    - /bin/cp -R *.html robots.txt sitemap.xml admin css js img .htaccess $DEPLOYPATH
