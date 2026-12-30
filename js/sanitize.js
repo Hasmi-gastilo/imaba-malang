@@ -36,4 +36,20 @@
     // DOMPurify gagal dimuat: fallback aman = tampilkan sebagai teks.
     return window.esc(html);
   };
+  // Teks biasa berpenanda -> HTML aman. Baris kosong = paragraf, "## " = judul,
+  // **tebal**, *miring*, "- " / "1. " = daftar. Semua teks di-escape lebih dulu.
+  window.formatPlainText = function (raw) {
+    const inl = (t) => window.esc(t)
+      .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
+      .replace(/\n/g, '<br>');
+    return String(raw || '').replace(/\r/g, '').split(/\n{2,}/).map(b => b.trim()).filter(Boolean).map(b => {
+      const h = b.match(/^#{1,3}\s+([^\n]+)$/);
+      if (h) return '<h3>' + inl(h[1]) + '</h3>';
+      const lines = b.split('\n');
+      if (lines.every(l => /^[-•]\s+/.test(l))) return '<ul>' + lines.map(l => '<li>' + inl(l.replace(/^[-•]\s+/, '')) + '</li>').join('') + '</ul>';
+      if (lines.every(l => /^\d+[.)]\s+/.test(l))) return '<ol>' + lines.map(l => '<li>' + inl(l.replace(/^\d+[.)]\s+/, '')) + '</li>').join('') + '</ol>';
+      return '<p>' + inl(b) + '</p>';
+    }).join('');
+  };
 })();

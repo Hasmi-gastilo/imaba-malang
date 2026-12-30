@@ -65,3 +65,6 @@ Admin punya menu terpisah: **Artikel** dan **Cerpen** (selain **Berita**). Isi b
 atau diimpor dari file Word (.docx) atau PDF lewat tombol "Impor dari Word (.docx) atau PDF". Pilih **Publish Sekarang** supaya
 tampil di beranda (bagian "Artikel" dan "Cerpen"). Keduanya disimpan di tabel `news` dengan kolom
 `category` = `Artikel` / `Cerpen`, jadi tidak perlu tabel baru.
+
+Format isi: tombol **B** / **I** / **Judul** di formulir (atau ketik `**tebal**`, `*miring*`, `## judul`).
+Baris kosong = paragraf baru. Impor Word membawa tebal/miring/judul; impor PDF mengenali judul dari ukuran huruf.

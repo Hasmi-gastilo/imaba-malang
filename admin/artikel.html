@@ -7,8 +7,8 @@
   
   <link rel="stylesheet" href="../css/admin-common.css?v=1789040000">
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-  <script src="../js/sanitize.js?v=2"></script>
-  <script src="../js/reflow.js?v=1"></script>
+  <script src="../js/sanitize.js?v=3"></script>
+  <script src="../js/reflow.js?v=2"></script>
 </head>
 <body>
 
@@ -135,11 +135,18 @@
         <small style="color:#888;">Isi, judul, dan ringkasan akan terisi otomatis dari dokumen. Bisa diedit sebelum disimpan.</small>
       </div>
       <div class="form-group">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
           <label>Isi Artikel *</label>
-          <button type="button" class="btn btn-secondary" style="padding:3px 10px;font-size:.78rem" onclick="rapikanIsi()">Rapikan paragraf</button>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="btn btn-secondary fmt-btn" title="Tebal" onclick="formatSelection('newsContent','**','**')"><b>B</b></button>
+            <button type="button" class="btn btn-secondary fmt-btn" title="Miring" onclick="formatSelection('newsContent','*','*')"><i>I</i></button>
+            <button type="button" class="btn btn-secondary fmt-btn" title="Judul / subjudul (baris ini)" onclick="formatHeading('newsContent')">Judul</button>
+            <button type="button" class="btn btn-secondary fmt-btn" title="Sambung baris yang terpotong" onclick="rapikanIsi()">Rapikan</button>
+          </div>
         </div>
+        <style>.fmt-btn{padding:3px 10px;font-size:.78rem;min-width:34px}</style>
         <textarea id="newsContent" rows="8" required placeholder="Tulis atau tempel isi artikel di sini..."></textarea>
+        <small style="color:#888">Tebal: **teks** &nbsp; Miring: *teks* &nbsp; Judul: awali baris dengan ## &nbsp; Baris kosong = paragraf baru</small>
       </div>
       <div class="form-group">
         <label>Tags (pisahkan dengan koma)</label>
@@ -260,30 +267,6 @@ checkAuth();
     showModal('newsModal');
   }
 
-  // Ambil teks dari PDF (pdf.js), pisahkan paragraf berdasarkan jarak antarbaris
-  async function extractPdfText(buf) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-    const out = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const content = await (await pdf.getPage(i)).getTextContent();
-      let line = '', lastY = null, lastH = 0;
-      for (const it of content.items) {
-        const y = it.transform[5], h = Math.abs(it.transform[3]) || 12;
-        if (lastY !== null && Math.abs(y - lastY) > h * 0.5) {
-          out.push(line.trim());
-          if (Math.abs(y - lastY) > Math.max(h, lastH) * 1.7) out.push('');
-          line = '';
-        }
-        line += it.str + (it.hasEOL ? ' ' : '');
-        lastY = y; lastH = h;
-      }
-      out.push(line.trim(), '');
-    }
-    // sambung baris yang terpotong dalam satu paragraf
-    return out.join('\n').split(/\n{2,}/).map(par => par.split('\n').join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
-  }
-
   // Rapikan paragraf: sambung baris yang terpotong (hasil salin dari PDF/Word)
   function rapikanIsi() {
     const el = document.getElementById('newsContent');
@@ -303,9 +286,10 @@ checkAuth();
     try {
       let value;
       if (isPdf) {
-        value = await extractPdfText(await file.arrayBuffer());
+        value = await extractPdfMarkup(await file.arrayBuffer());
       } else {
-        value = (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+        const r = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, { styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh"] });
+        value = htmlToMarkup(r.value);
       }
       const text = value.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
       if (!text) { showAdminToast(isPdf ? 'PDF tidak berisi teks (mungkin hasil scan/gambar).' : 'Dokumen kosong atau tidak terbaca.', 'error'); return; }
@@ -313,13 +297,13 @@ checkAuth();
       const titleEl = document.getElementById('newsTitle');
       let body = text;
       if (!titleEl.value && lines.length > 1 && lines[0].length <= 150) {
-        titleEl.value = lines[0];
+        titleEl.value = stripMarkup(lines[0]);
         body = text.slice(text.indexOf(lines[0]) + lines[0].length).trim();
       }
       body = window.reflowText ? reflowText(body) : body;
       document.getElementById('newsContent').value = body;
       const ex = document.getElementById('newsExcerpt');
-      if (!ex.value) ex.value = body.replace(/\s+/g, ' ').slice(0, 160);
+      if (!ex.value) ex.value = stripMarkup(body).replace(/\s+/g, ' ').slice(0, 160);
       showAdminToast('Isi dokumen berhasil diimpor.');
     } catch (err) {
       console.error(err);
